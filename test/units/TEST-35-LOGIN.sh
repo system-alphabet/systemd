@@ -21,7 +21,12 @@ cleanup_test_user() (
 
 setup_test_user() {
     mkdir -p /var/spool/cron /var/spool/mail
-    useradd -m -s /usr/bin/bash logind-test-user
+    # Sometimes test VMs reboot
+    if ! getent passwd logind-test-user >/dev/null; then
+        useradd -m -s /usr/bin/bash logind-test-user
+    else
+        loginctl disable-linger logind-test-user
+    fi
     trap cleanup_test_user EXIT
 }
 
@@ -139,7 +144,7 @@ testcase_kill_user_processes() {
     fi
 
     # Arch does not use pam_systemd.so in su-l pam setting.
-    if ( . /etc/os-release; [[ "$ID" == "arch" ]] ); then
+    if os_release_id_is arch; then
         su="runuser"
     fi
 
@@ -854,6 +859,85 @@ EOF
     rm -f "$SCRIPT" "$PAMSERVICE"
 }
 
+testcase_ambient_caps_pam_cap_defer() {
+    local PAMSERVICE TRANSIENTUNIT SCRIPT CAPCONF PAMCAP
+
+    # Verify that pam_end() is called with PAM_DATA_SILENT in the process executing the payload, by
+    # making use of pam_cap's "defer" option, which applies its capabilities only then. pam_systemd
+    # sets CAP_KILL as ambient capability, which pam_cap is expected to replace by CAP_CHOWN.
+
+    if ! grep -q 'CapAmb:' /proc/self/status ; then
+        echo "ambient caps not available, skipping test." >&2
+        return
+    fi
+
+    for PAMCAP in /usr/lib{64,}/security/pam_cap.so \
+                  /usr/lib/*/security/pam_cap.so \
+                  /lib{64,}/security/pam_cap.so; do
+        [[ -e "$PAMCAP" ]] && break
+    done
+    if [[ ! -e "$PAMCAP" ]]; then
+        echo "pam_cap.so not available, skipping test." >&2
+        return
+    fi
+
+    # The "defer" option was added in libcap 2.58, older versions ignore it
+    if ! grep -aq defer "$PAMCAP"; then
+        echo "pam_cap.so does not support the defer option, skipping test." >&2
+        return
+    fi
+
+    # We dlopen() libpam, hence PAM modules not linked against it fail to load (e.g. on CentOS Stream 9)
+    if ! grep -aq libpam.so "$PAMCAP"; then
+        echo "pam_cap.so is not linked against libpam, skipping test." >&2
+        return
+    fi
+
+    typeset -i BND MASK
+
+    # Get PID 1's bounding set
+    BND="0x$(grep 'CapBnd:' /proc/1/status | cut -d: -f2 | tr -d '[:space:]')"
+
+    # CAP_CHOWN | CAP_KILL
+    MASK=$(((1 << 0) | (1 << 5)))
+
+    if [ $((BND & MASK)) -ne "$MASK" ] ; then
+        echo "CAP_CHOWN or CAP_KILL not available in bounding set, skipping test." >&2
+        return
+    fi
+
+    PAMSERVICE="pamserv$RANDOM"
+    TRANSIENTUNIT="pamcapdefer$RANDOM.service"
+    SCRIPT="/tmp/pamcapdefer$RANDOM.sh"
+    CAPCONF="/tmp/pamcapdefer$RANDOM.conf"
+
+    echo "^cap_chown logind-test-user" >"$CAPCONF"
+
+    cat >/etc/pam.d/"$PAMSERVICE" <<EOF
+auth optional      pam_cap.so defer config=$CAPCONF
+auth required      pam_permit.so
+account sufficient pam_unix.so
+account required   pam_permit.so
+session optional   pam_systemd.so default-capability-ambient-set=CAP_KILL debug
+session required   pam_unix.so
+EOF
+
+    cat >"$SCRIPT" <<'EOF'
+#!/usr/bin/env bash
+set -ex
+typeset -i AMB MASK
+AMB="0x$(grep 'CapAmb:' /proc/self/status | cut -d: -f2 | tr -d '[:space:]')"
+MASK=$((1 << 0))
+test "$AMB" -eq "$MASK"
+EOF
+
+    chmod +x "$SCRIPT"
+
+    systemd-run -u "$TRANSIENTUNIT" -p PAMName="$PAMSERVICE" -p Type=oneshot -p User=logind-test-user -p StandardError=tty "$SCRIPT"
+
+    rm -f "$SCRIPT" "$CAPCONF" /etc/pam.d/"$PAMSERVICE"
+}
+
 background_at_return() {
     rm -f /etc/pam.d/"$PAMSERVICE"
     unset PAMSERVICE
@@ -1302,6 +1386,107 @@ testcase_inhibit_default() {
     done
 
     (! systemd-inhibit --mode=delay --what=idle true)
+}
+
+testcase_inhibit_empty_who_why() {
+    local unit=inhibit-empty-who-why.service
+
+    # An inhibitor with empty who/why must survive a restart of logind (i.e. deserialization from the
+    # state file and re-serialization)
+    systemd-run --unit="$unit" systemd-inhibit --who= --why= --what=idle --mode=block sleep infinity
+    timeout 30 bash -c "until systemd-inhibit --list --no-legend --who= --why= --what=idle --mode=block | grep . >/dev/null; do sleep .5; done"
+
+    systemctl restart systemd-logind.service
+    systemctl --quiet is-active systemd-logind.service
+
+    systemd-inhibit --list --no-legend --who= --why= --what=idle --mode=block | grep . >/dev/null
+    systemctl stop "$unit"
+}
+
+teardown_polkit_details() (
+    set +ex
+
+    rm -f /etc/polkit-1/rules.d/00-logind-test-details.rules
+    systemctl try-reload-or-restart polkit.service
+    cleanup_session
+
+    return 0
+)
+
+testcase_polkit_details() {
+    local uid session
+
+    if ! command -v pkcheck >/dev/null; then
+        echo "polkit is not available, skipping test ${FUNCNAME[0]}."
+        return
+    fi
+
+    if [[ ! -c /dev/tty2 ]]; then
+        echo "/dev/tty2 does not exist, skipping test ${FUNCNAME[0]}."
+        return
+    fi
+
+    trap teardown_polkit_details RETURN
+
+    create_session
+
+    uid=$(id -u logind-test-user)
+    session=$(loginctl --no-legend | grep -v manager | awk '$3 == "logind-test-user" { print $1 }')
+
+    # testuser neither owns the session nor has a session of its own, so without the rules below all
+    # of the operations below would be denied. Only allow them if the right details are passed.
+    mkdir -p /etc/polkit-1/rules.d
+    cat >/etc/polkit-1/rules.d/00-logind-test-details.rules <<EOF
+polkit.addRule(function(action, subject) {
+    if (subject.user != "testuser" || action.id.indexOf("org.freedesktop.login1.") != 0)
+        return polkit.Result.NOT_HANDLED;
+
+    var target_user = action.lookup("uid") == "$uid" && action.lookup("username") == "logind-test-user";
+    var target_session = target_user && action.lookup("session") == "$session";
+    var no_session = action.lookup("session") == undefined;
+
+    if (action.id == "org.freedesktop.login1.set-user-linger" &&
+        target_user && action.lookup("verb") == "enable")
+        return polkit.Result.YES;
+    if (action.id == "org.freedesktop.login1.lock-sessions" &&
+        (target_session || no_session) && action.lookup("verb") == "lock")
+        return polkit.Result.YES;
+    if (action.id == "org.freedesktop.login1.chvt" &&
+        action.lookup("seat") == "seat0")
+        return polkit.Result.YES;
+    if (action.id == "org.freedesktop.login1.manage" &&
+        action.lookup("verb") == "terminate" &&
+        (target_session || (target_user && no_session)))
+        return polkit.Result.YES;
+
+    return polkit.Result.NO;
+});
+EOF
+    systemctl try-reload-or-restart polkit.service
+
+    # lock-sessions: session, uid, username, verb
+    runas testuser loginctl lock-session "$session"
+    (! runas testuser loginctl unlock-session "$session")
+    # lock-sessions on all sessions: verb
+    runas testuser loginctl lock-sessions
+    (! runas testuser loginctl unlock-sessions)
+
+    # chvt: seat
+    runas testuser loginctl activate "$session"
+
+    # set-user-linger: uid, username, verb
+    (! runas testuser loginctl enable-linger root)
+    runas testuser loginctl enable-linger logind-test-user
+    assert_eq "$(loginctl show-user logind-test-user -P Linger)" yes
+    (! runas testuser loginctl disable-linger logind-test-user)
+    assert_eq "$(loginctl show-user logind-test-user -P Linger)" yes
+
+    # manage: session, uid, username, verb
+    (! runas testuser loginctl kill-session "$session")
+    (! runas testuser loginctl kill-user logind-test-user)
+    runas testuser loginctl terminate-session "$session"
+    # The user is kept around by lingering, so it can be terminated separately.
+    runas testuser loginctl terminate-user logind-test-user
 }
 
 setup_test_user

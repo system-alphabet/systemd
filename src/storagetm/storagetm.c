@@ -23,6 +23,7 @@
 #include "hashmap.h"
 #include "id128-util.h"
 #include "local-addresses.h"
+#include "lock-util.h"
 #include "main-func.h"
 #include "mountpoint-util.h"
 #include "os-util.h"
@@ -54,7 +55,7 @@ COMMAND(
                 "DEVICE…\0"
                 "--all\0"
                 "--list-devices\0",
-        .man_pages = "systemd-storagetm(8)\0",
+        .man_page = "systemd-storagetm(8)",
 );
 
 static int parse_argv(int argc, char *argv[]) {

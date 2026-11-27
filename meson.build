@@ -708,10 +708,6 @@ endif
 
 cpp = ' '.join(cc.cmd_array() + get_option('c_args')) + ' -E'
 
-# new in GCC 10
-have = cc.has_argument('-Wzero-length-bounds')
-conf.set10('HAVE_WARNING_ZERO_LENGTH_BOUNDS', have)
-
 # new in GCC 15
 have = cc.has_argument('-Wzero-as-null-pointer-constant')
 conf.set10('HAVE_WARNING_ZERO_AS_NULL_POINTER_CONSTANT', have)
@@ -1955,6 +1951,9 @@ conf.set10('ENABLE_VMSPAWN', feature.allowed())
 
 feature = get_option('nspawn')
 conf.set10('ENABLE_NSPAWN', feature.allowed())
+
+feature = get_option('ptybroker').disable_auto_if(conf.get('BUILD_MODE_DEVELOPER') == 0)
+conf.set10('ENABLE_PTYBROKER', feature.allowed())
 
 conf.set10('DEFAULT_MOUNTFSD_TRUSTED_DIRECTORIES', get_option('default-mountfsd-trusted-directories'))
 
@@ -3245,8 +3244,8 @@ endif
 if install_tests
         install_subdir('mkosi',
                        install_dir : testsdir,
-                       exclude_files : ['mkosi.local.conf', 'mkosi.key', 'mkosi.crt'],
-                       exclude_directories : ['mkosi.local', 'mkosi.tools'])
+                       exclude_files : ['mkosi.local.conf', 'mkosi.key', 'mkosi.crt', 'mkosi.tools.manifest'],
+                       exclude_directories : ['mkosi.local', 'mkosi.packages', 'mkosi.tools'])
 endif
 
 ############################################################
@@ -3721,6 +3720,7 @@ foreach tuple : [
         ['oomd'],
         ['portabled'],
         ['pstore'],
+        ['ptybroker'],
         ['quotacheck'],
         ['randomseed'],
         ['repart'],
