@@ -280,6 +280,10 @@ properties:
   type: s
 - access: read
   annotations: {}
+  name: Tags
+  type: as
+- access: read
+  annotations: {}
   name: AccessSELinuxContext
   type: s
 - access: read
