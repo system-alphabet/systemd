@@ -486,11 +486,13 @@ static EFI_STATUS set_reboot_into_firmware(void) {
 }
 
 _noreturn_ static EFI_STATUS call_poweroff_system(const BootEntry *entry, EFI_FILE *root_dir, EFI_HANDLE parent_image) {
+        efi_gcov_exit();
         RT->ResetSystem(EfiResetShutdown, EFI_SUCCESS, 0, NULL);
         assert_not_reached();
 }
 
 _noreturn_ static EFI_STATUS call_reboot_system(const BootEntry *entry, EFI_FILE *root_dir, EFI_HANDLE parent_image) {
+        efi_gcov_exit();
         RT->ResetSystem(EfiResetCold, EFI_SUCCESS, 0, NULL);
         assert_not_reached();
 }
@@ -1440,7 +1442,7 @@ static void boot_entry_add_type1(
 
                 } else if (streq8(key, "profile")) {
                         uint64_t u;
-                        if (parse_number8(value, &u, /* ret_tail= */ NULL) && u <= UINT_MAX)
+                        if (parse_number8(value, &u, /* ret_tail= */ NULL) && u < UINT_MAX)
                                 entry->profile = (unsigned)u;
                         else
                                 log_warning("Error parsing 'profile' entry option, ignoring: %s", value);
@@ -3210,6 +3212,8 @@ static EFI_STATUS call_image_start(
                         compat_entry = (EFI_IMAGE_ENTRY_POINT)
                                 ((uint8_t *) loaded_image->ImageBase + compat_address);
         }
+
+        efi_gcov_exit();
 
         efivar_set_time_usec(MAKE_GUID_PTR(LOADER), u"LoaderTimeExecUSec", /* usec= */ 0);
         err = BS->StartImage(image, NULL, NULL);

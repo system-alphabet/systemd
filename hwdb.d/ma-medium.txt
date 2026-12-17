@@ -8099,6 +8099,36 @@ A00000-AFFFFF     (base 16)		Entrust Security UK Limited
 				Cambridge    CB1 2GA
 				GB
 
+5C-6C-BB   (hex)		Annapurna labs
+100000-1FFFFF     (base 16)		Annapurna labs
+				Matam Scientific Industries Center,   Building 8.2
+				Mail box 15123  Haifa  3508409
+				IL
+
+5C-6C-BB   (hex)		SST AUTOMATION CO.,LTD
+600000-6FFFFF     (base 16)		SST AUTOMATION CO.,LTD
+				3200 E Guasti rd SUITE 100
+				Ontario  CA  91761
+				US
+
+0C-45-C6   (hex)		RADA Technologies LLC
+200000-2FFFFF     (base 16)		RADA Technologies LLC
+				20511 Seneca Meadows Parkway, Suite 100 
+				Germantown  MD  20876
+				US
+
+0C-45-C6   (hex)		Hefei BOE Vision-electronic Technology Co.,Ltd.
+B00000-BFFFFF     (base 16)		Hefei BOE Vision-electronic Technology Co.,Ltd.
+				No.2177 Dongfang RD,Xinzhan General Pilot Zone,Hefei,Anhui,230012,P.R.China
+				Hefei  Anhui  230012
+				CN
+
+B0-C5-93   (hex)		ESAVVO INTERNATIONAL LIMITED
+C00000-CFFFFF     (base 16)		ESAVVO INTERNATIONAL LIMITED
+				FLAT A, 6/F KIU YIN COMMERCIAL BUILDING NOS. 361AND 363 LOCKHART ROAD WANCHAI HONG KONG
+				Hong Kong    000000
+				HK
+
 B8-4C-87   (hex)		Shenzhen Link-all Technology Co., Ltd
 300000-3FFFFF     (base 16)		Shenzhen Link-all Technology Co., Ltd
 				Floor 5th, Block 9th, Sunny Industrial Zone, Xili Town, Nanshan District, Shenzhen, China 
@@ -15712,6 +15742,48 @@ A00000-AFFFFF     (base 16)		RUBISEC CORPORATION
 				MAHAPE TTC INDUSTRIAL AREA 
 				NAVI MUMBAI  MAHARASHTRA  400709
 				IN
+
+5C-6C-BB   (hex)		Shenzhen Xiangyou IoT Co.,Ltd.
+E00000-EFFFFF     (base 16)		Shenzhen Xiangyou IoT Co.,Ltd.
+				Room 603-1, Building A, No. 7, Dahuanggong Industrial Zone, No. 88 Zhugaotang Road, Pinghu Community, Pinghu Subdistrict, Longgang District
+				Shenzhen  Guangdong  518000
+				CN
+
+5C-6C-BB   (hex)		Shenzhen Dangzhi Technology Co., Ltd.
+200000-2FFFFF     (base 16)		Shenzhen Dangzhi Technology Co., Ltd.
+				Room 1309, Building A7, Chuangzhi Cloud City, Xili Street, Nanshan District, Shenzhen, China
+				Shenzhen  Guangdong  518000
+				CN
+
+0C-45-C6   (hex)		Freckle Technologies, Inc 
+900000-9FFFFF     (base 16)		Freckle Technologies, Inc 
+				277 Broadway STE 100
+				New York  NY  10007
+				US
+
+0C-45-C6   (hex)		Jiangmen Xiaolu Technology Co., Ltd.
+600000-6FFFFF     (base 16)		Jiangmen Xiaolu Technology Co., Ltd.
+				4F, Bldg 1, No. 1, Nanhua East Road 10th Street, Hetang Town, Pengjiang District, Jiangmen City, Guangdong Province, China
+				Jiangmen  Guangdong  529000
+				CN
+
+0C-45-C6   (hex)		Antillion Ltd
+500000-5FFFFF     (base 16)		Antillion Ltd
+				Rio House, 715 Waterside Drive, Aztec West
+				Bristol  City of Bristol  BS32 4UD
+				GB
+
+0C-45-C6   (hex)		Depths For Safety international and investment
+E00000-EFFFFF     (base 16)		Depths For Safety international and investment
+				Unit 601 • No. 896 • Tathmeer T8 • 51 Way • Block 255 • South Al Khuwair • Bawsher • Muscat • Oman
+				muscat    111
+				OM
+
+B0-C5-93   (hex)		AMKmotion GmbH + Co. KG
+D00000-DFFFFF     (base 16)		AMKmotion GmbH + Co. KG
+				Gaussstrasse 37-39
+				Kirchheim unter Teck  Baden-Wuerttemberg  73230
+				DE
 
 B8-4C-87   (hex)		Altronix , Corp
 A00000-AFFFFF     (base 16)		Altronix , Corp
@@ -23906,6 +23978,54 @@ B8-F4-53   (hex)		EMPIRETECH HK LIMITED
 				Shenzhen    518067
 				CN
 
+0C-45-C6   (hex)		Shenzhen Jingheng Digital Technology Co., Ltd.
+D00000-DFFFFF     (base 16)		Shenzhen Jingheng Digital Technology Co., Ltd.
+				Room 201, Block B, Zhantao Commercial Plaza, Tenglong Rd, Longhua,Shenzhen
+				Shenzhen  GuangDong  518000
+				CN
+
+5C-6C-BB   (hex)		DataByte Storage Technology
+000000-0FFFFF     (base 16)		DataByte Storage Technology
+				4F.-6, No. 77, Sec. 1, Xintai 5th Rd.,
+				New Taipei City    22145
+				TW
+
+0C-45-C6   (hex)		Tianjin Umore Technology Co.，Ltd.
+100000-1FFFFF     (base 16)		Tianjin Umore Technology Co.，Ltd.
+				Room 1101-1105, Entrance 2, Building D, No. 1 Gonghua Road, Huayuan Industrial Area, Tianjin Binhai High-tech Zone
+				Tianjin    300384
+				CN
+
+0C-45-C6   (hex)		Unitrontech
+800000-8FFFFF     (base 16)		Unitrontech
+				4F, 638(Sambo Bldg.), Yeongdong-daero, Gangnam-gu
+				seoul    06080
+				KR
+
+B0-C5-93   (hex)		Lens Technology (Xiangtan) Co.,Ltd
+500000-5FFFFF     (base 16)		Lens Technology (Xiangtan) Co.,Ltd
+				16 Baishi West Road, Xiangtan Economic and Technological Development Zone
+				Xiangtan  Hunan  411100
+				CN
+
+B0-C5-93   (hex)		Shenzhen Macloud Intelligent Technology Co.,Ltd
+700000-7FFFFF     (base 16)		Shenzhen Macloud Intelligent Technology Co.,Ltd
+				8th Floor, Building 2, Jiuzhou (Shenzhen) Industrial Park, Tongren Road, Yutang Subdistrict, Guangming District, Shenzhen City
+				Shenzhen  Guangdong  518107
+				CN
+
+B0-C5-93   (hex)		Suzhou Inovance Automotive Co.,Ltd
+A00000-AFFFFF     (base 16)		Suzhou Inovance Automotive Co.,Ltd
+				No.52, Tian'eddang Road, Yuexi, Wuzhong District, Suzhou City
+				Suzhou  Jiangsu  215104
+				CN
+
+B0-C5-93   (hex)		MB SRL
+200000-2FFFFF     (base 16)		MB SRL
+				Via Santa Margherita 8
+				Alba  CN  12051
+				IT
+
 D0-14-11   (hex)		P.B. Elettronica srl
 100000-1FFFFF     (base 16)		P.B. Elettronica srl
 				Via Santorelli, 8
@@ -31811,17 +31931,41 @@ B00000-BFFFFF     (base 16)		ACADEMY FOR FUTURE HEALTH LTD
 				London    W1W 8DH
 				GB
 
+5C-6C-BB   (hex)		Swegon ILTO Oy
+C00000-CFFFFF     (base 16)		Swegon ILTO Oy
+				Asessorinkatu 10
+				Kaarina  Varsinais-Suomi  20780
+				FI
+
 5C-6C-BB   (hex)		LVT
 500000-5FFFFF     (base 16)		LVT
 				802 E 1050 S Suite 300
 				American Fork  UT  84003
 				US
 
-5C-6C-BB   (hex)		Swegon ILTO Oy
-C00000-CFFFFF     (base 16)		Swegon ILTO Oy
-				Asessorinkatu 10
-				Kaarina  Varsinais-Suomi  20780
-				FI
+0C-45-C6   (hex)		Nokia
+400000-4FFFFF     (base 16)		Nokia
+				600 March Road
+				Kanata  Ontario  K2K 2E6
+				CA
+
+B0-C5-93   (hex)		NSComm Technology Limited
+100000-1FFFFF     (base 16)		NSComm Technology Limited
+				D2106A, Building 3, ABCD Sections, Cloud Park Phase 1, Gangtou Community, Bantian Street
+				Shenzhen  Guangdong  518129
+				CN
+
+B0-C5-93   (hex)		ShenZhen Rti-Tek co., Ltd.
+800000-8FFFFF     (base 16)		ShenZhen Rti-Tek co., Ltd.
+				802, Building A, Huizhi Research and Development Center, Xixiang Street, Baoan District, Shenzhen, China
+				Shenzhen  Guangdong  518102
+				CN
+
+B0-C5-93   (hex)		FlexHome.Energy GmbH
+900000-9FFFFF     (base 16)		FlexHome.Energy GmbH
+				Reiterweg 2
+				Altenstadt    86972
+				DE
 
 C8-5C-E2   (hex)		Fela Management AG 
 000000-0FFFFF     (base 16)		Fela Management AG 
@@ -39917,8 +40061,74 @@ C00000-CFFFFF     (base 16)		Wavin T&I
 				Poznan    60-446
 				PL
 
+5C-6C-BB   (hex)		Xieneix LLC
+400000-4FFFFF     (base 16)		Xieneix LLC
+				1810 N Glenville Dr. Suite 108
+				Richardson  TX  75081
+				US
+
+5C-6C-BB   (hex)		Shenzhen Electron Technology Co., LTD.
+700000-7FFFFF     (base 16)		Shenzhen Electron Technology Co., LTD.
+				Building 2, Yingfeng Industrial Zone, Tantou Community, Songgang Street, Bao'an District
+				Shenzhen  Guangzhou  51800
+				CN
+
 5C-6C-BB   (hex)		BackburnerLabs
 B00000-BFFFFF     (base 16)		BackburnerLabs
 				2327 WYCLIFF ST, STE 330
 				SAINT PAUL  MN  55114
 				US
+
+0C-45-C6   (hex)		ZEINDIA TECH PVT LTD
+300000-3FFFFF     (base 16)		ZEINDIA TECH PVT LTD
+				B 1602, Hiranandani Gardens, Opp kensington, Powai Mumbai 
+				Mumbai  Maharashtra   4000076
+				IN
+
+0C-45-C6   (hex)		TDK SENSEI
+000000-0FFFFF     (base 16)		TDK SENSEI
+				9 Temasek Boulevard #16-03A, Suntec Tower 2
+				Singapore  Singapore  038989
+				SG
+
+0C-45-C6   (hex)		ASTRALINK TECHNOLOGIES PVT LTD
+A00000-AFFFFF     (base 16)		ASTRALINK TECHNOLOGIES PVT LTD
+				A29 SECTOR 57 NOIDA
+				NOIDA    201301
+				IN
+
+0C-45-C6   (hex)		Ipmatika-Kazakhstan LLP
+700000-7FFFFF     (base 16)		Ipmatika-Kazakhstan LLP
+				Fuzuli, 19
+				Almaty    050040
+				KZ
+
+B0-C5-93   (hex)		Chengdu Zhongchuang Chengye Technology Co., Ltd.
+000000-0FFFFF     (base 16)		Chengdu Zhongchuang Chengye Technology Co., Ltd.
+				No. 1218, Hezuo Street, Pidu District, Chengdu City, Sichuan Province
+				chengdu  Sichuan  611730
+				CN
+
+B0-C5-93   (hex)		Rongmeng Yueshi (Shanghai) Sports Technology Co., Ltd.
+300000-3FFFFF     (base 16)		Rongmeng Yueshi (Shanghai) Sports Technology Co., Ltd.
+				10F, Tower T1, Xinyao Center, No. 12 Cangwu Road, Hongmei Road Sub-district, Xuhui District,Shanghai
+				Shanghai  Shanghai  200233
+				CN
+
+B0-C5-93   (hex)		Henan Yuxin Precision Technology Co.,Ltd
+B00000-BFFFFF     (base 16)		Henan Yuxin Precision Technology Co.,Ltd
+				Building No.5,intersection of Xingang Avenue and Rutu Road, Zhengzhou Airpor District, Henan
+				zhengzhou  Henan  451162
+				CN
+
+0C-45-C6   (hex)		LambdaConcept
+C00000-CFFFFF     (base 16)		LambdaConcept
+				42 Rue Monge
+				PARIS    75005
+				FR
+
+B0-C5-93   (hex)		LANDERT Group AG
+400000-4FFFFF     (base 16)		LANDERT Group AG
+				Unterweg 14
+				Bülach  Zurich  8180
+				CH

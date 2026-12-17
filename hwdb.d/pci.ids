@@ -1,8 +1,8 @@
 #
 #	List of PCI IDs
 #
-#	Version: 2026.11.19
-#	Date:    2026-11-19 03:15:01
+#	Version: 2026.12.10
+#	Date:    2026-12-10 03:15:02
 #
 #	Maintained by Albert Pool, Martin Mares, and other volunteers from
 #	the PCI ID Project at https://pci-ids.ucw.cz/.
@@ -1919,7 +1919,7 @@
 	4a4a  R420 [Radeon X800 GT AGP]
 	4a4b  R420 [Radeon X800 AGP Series]
 	4a4d  R420 GL [FireGL X3-256]
-	4a4e  RV420/M18 [Mobility Radeon 9800]
+	4a4e  R420/M18 [Mobility Radeon 9800]
 	4a4f  R420 [Radeon X850 AGP]
 	4a50  R420 [Radeon X800 XT Platinum Edition AGP]
 	4a54  R420 [Radeon X800 VE AGP]
@@ -4256,6 +4256,7 @@
 	74b9  Aqua Vanjaram [Instinct MI325X VF]
 	74bd  Aqua Vanjaram [Instinct MI300X HF]
 	7550  Navi 48 [Radeon RX 9070/9070 XT/9070 GRE]
+		1043 061a  Prime Radeon RX 9070 XT OC Edition
 		1458 2437  Navi 48 XTX [Radeon RX 9070 XT Gaming OC ICE 16G]
 		148c 2435  Radeon RX 9070 XT 16GB
 		1849 5403  Navi 48 XTX [Steel Legend Radeon RX 9070 XT]
@@ -4602,11 +4603,15 @@
 	9918  Trinity [Radeon HD 7600G]
 	9919  Trinity [Radeon HD 7500G]
 	991e  Bishop [Xbox One S APU]
-	9920  Liverpool [Starsha]
+# Starsha is the VBIOS image name, not the chip. Bracket should hold the product name.
+	9920  Liverpool [PlayStation 4]
 	9921  Liverpool HDMI/DP Audio Controller
-	9922  Liverpool+ [Starsha]
-	9923  Liverpool2 [Starsha2]
-	9924  Gladius [Roma]
+# PlayStation 4 (CUH-12xx) APU GPU, Belize southbridge. CPUID 0x710f31. VBIOS ThPStarsha.b.
+	9922  Liverpool+ [PlayStation 4]
+# PlayStation 4 Slim APU GPU, Belize or Baikal southbridge. CPUID 0x710fa0/0x710fc0/0x710f81. VBIOS KgStarsha2.b.
+	9923  Liverpool2 [PlayStation 4 Slim]
+# PlayStation 4 Pro APU GPU. CPUID 0x740f11/0x740f12. VBIOS GLRoma.bin (ATOM 113-Roma-012).
+	9924  Gladius [PlayStation 4 Pro]
 	9925  Kingston/Clayton/Jupiter/Gladius/Montego HDMI Controller
 	9926  Jupiter
 	9990  Trinity 2 [Radeon HD 7520G]
@@ -9040,7 +9045,6 @@
 	764d  PXI-2521
 	764e  PXI-2522
 	764f  PXI-2523
-	7652  PXIe-4080
 	7654  PXI-2796
 	7655  PXI-2797
 	7656  PXI-2798
@@ -9055,14 +9059,7 @@
 	76a3  PXIe-6535B
 	76a4  PXIe-6536B
 	76a5  PXIe-6537B
-	76d8  PXIe-4081
-	76d9  PXIe-4082
-	77a8  PXIe-6375
 	783e  PXI-8368
-	7882  PXIe-6376
-	7883  PXIe-6378
-	799e  PXIe-6386
-	799f  PXIe-6396
 	9020  PXI-2501
 	9030  PXI-2503
 	9040  PXI-2527
@@ -12565,6 +12562,7 @@
 	10f8  TU104 HD Audio Controller
 	10f9  TU106 High Definition Audio Controller
 		1043 8673  TURBO-RTX2070-8G
+	10fa  TU117 High Definition Audio Controller
 	1140  GF117M [GeForce 610M/710M/810M/820M / GT 620M/625M/630M/720M]
 		1019 0799  GeForce 820M
 		1019 999f  GeForce GT 720M
@@ -13863,7 +13861,7 @@
 	3002  GR100
 	3021  GR100 [PCIe Faber]
 	3040  GR100 [Reserved Dev ID B]
-	3041  GR100 [VR NVL72]
+	3041  GR100 [VR NVL72 / NVL4]
 	307e  GR100
 	307f  GR100
 	3080  GR102 [Reserved Dev ID A]
@@ -14343,6 +14341,7 @@
 		17aa 4923  IdeaPad Slim 5 16AGP11
 	892d  RTL8922DE-VS 802.11be PCIe Wireless Network Adapter
 	895d  RTL8922DE-VV 802.11be PCIe Wireless Network Adapter
+	9100  RTL9100 SATA Controller
 	a85a  RTL8852AE WiFi 6 802.11ax PCIe Adapter
 	b520  RTL8852BE-VT PCIe 802.11ax Wireless Network Controller
 	b723  RTL8723BE PCIe Wireless Network Adapter
@@ -23589,6 +23588,7 @@
 	a2dd  BF4 Family Crypto enabled [BlueField-4 SoC Crypto enabled]
 	a2de  BF4 Family Crypto disabled [BlueField-4 SoC Crypto disabled]
 	a2df  BF4 Family integrated network controller [BlueField-4 integrated network controller]
+	a2e2  BF5 Family integrated network controller [BlueField-5 integrated network controller]
 	b200  ArcusE
 	b201  LibraE
 	b202  Arcus2
@@ -23601,6 +23601,7 @@
 	c2d4  MT43162 BlueField-3 Lx SoC Management Interface
 	c2d5  MT43244 BlueField-3 SoC Management Interface
 	c2d6  BF4 Family Management Interface [BlueField-4 SoC Management Interface]
+	c2d7  BF5 Family Management Interface [BlueField-5 SoC Management Interface]
 # SwitchX-2, 40GbE switch
 	c738  MT51136
 	c739  MT51136 GW
@@ -24597,25 +24598,109 @@
 		1761 086c  40-576-001
 		1761 0881  40-584-001
 		1761 311a  42-738-001
+		1761 3188  40-166-001
+		1761 3189  40-166-002
+		1761 318a  40-166-101
+		1761 318b  40-166-102
+		1761 318c  40-166-201
+		1761 318d  40-166-202
+		1761 318e  40-166-203
 		1761 3190  41-765-004
 		1761 31ab  41-670-003
+		1761 31dc  40-204-001
+		1761 31e3  40-153-001(-HI)
+		1761 31e4  40-158-001(-HI)
+		1761 31eb  40-182A-011
+		1761 31f0  40-203-001
+		1761 31f1  40-203-002
+		1761 3203  40-184A-002
+		1761 3206  40-191B-012(-HI)
+		1761 3207  40-192A-012
+		1761 320b  40-161A-101(-HI)
+		1761 320c  40-161A-102(-HI)
+		1761 3212  40-182A-012
+		1761 3219  40-166-901
+		1761 321a  40-161A-903
+		1761 321c  40-139A-101
+		1761 321d  40-139A-102
+		1761 321e  40-139A-201
+		1761 321f  40-139A-202
+		1761 322b  40-193A-002
+		1761 322e  40-161A-001(-HI)
+		1761 3232  40-148A-201
+		1761 323b  40-146A-002
+		1761 323c  40-146A-202
+		1761 3242  40-161A-003
+		1761 3251  40-190C-012
+		1761 3252  40-190C-312
+		1761 3254  40-145A-201
+		1761 3255  40-145A-201-NC
+		1761 325b  40-158-103(-HI)
+		1761 3263  40-161A-002(-HI)
+		1761 3267  40-145A-001(-NC)
+		1761 3282  40-184A-001(-HI)
+		1761 328d  40-204-002
+		1761 3293  40-153-003
+		1761 3294  40-153-103
+		1761 329f  40-161A-902
+		1761 32a6  40-145A-101
+		1761 32b1  40-139A-903
+		1761 32b6  40-153-002(-HI)
+		1761 32b8  40-148A-001
+		1761 32c4  40-140B-221
+		1761 32c5  40-185A-002
+		1761 32cc  40-158-002(-HI)
+		1761 32d5  40-132A-201
+		1761 32d8  40-230-050-HI
+		1761 32d9  40-230-055-HI
+		1761 32eb  40-158-104(-HI)
+		1761 32ef  40-132A-202
+		1761 32f0  40-131A-001
+		1761 32f9  40-131A-201
+		1761 330c  40-139A-401
+		1761 331c  40-140B-121
 		1761 331f  50-297A-014
 		1761 3320  50-297A-050
 		1761 3321  50-297A-056
+		1761 3332  40-132A-101
+		1761 3333  40-131A-101
+		1761 334e  40-190C-212
+		1761 3352  40-205-008
 		1761 3353  50-110B-121
+		1761 3355  40-100A-001
+		1761 3357  40-183B-011
+		1761 335c  40-200A-008
 		1761 335d  50-190A-002
 		1761 3366  41-625-004
 		1761 3368  50-297A-130
+		1761 336a  40-205-004
 		1761 3372  50-297A-122
+		1761 3379  40-132A-102
 		1761 337c  50-297A-144
+		1761 3394  40-201A-008
+		1761 3396  40-140B-021
 		1761 3397  50-297A-030
+		1761 339a  40-153-004
+		1761 339d  40-161A-913
 		1761 33a1  40-419-004
 		1761 33a3  41-770-002
+		1761 33ac  40-136A-211
+		1761 33af  40-136A-111
+		1761 33b3  40-230-056-HI
 		1761 33b4  50-297A-034
+		1761 33b5  40-190C-112
+		1761 33bf  40-139A-301
+		1761 33ce  40-158-201
+		1761 33cf  40-153-201
 		1761 33d1  50-297A-151
+		1761 33e5  40-166-401
+		1761 33e6  40-166-501
+		1761 33e8  40-166-911
 		1761 33ed  50-297A-013
 		1761 33f0  50-297A-040
 		1761 33f1  50-297A-031
+		1761 33fa  50-297A-033
+		1761 33ff  40-220A-201-S1
 		1761 3714  42-297A-050
 1771  InnoVISION Multimedia Ltd.
 1775  General Electric
@@ -25942,6 +26027,7 @@
 	5028  PS5028-E28 PCIe5 NVMe Controller
 	5029  PS5029-E29T PCIe4 NVMe Controller (DRAM-less)
 	5031  PS5031-E31T PCIe5 NVMe Controller
+	5033  PS5033-E33T PCIe4 NVMe Controller
 	5037  PS5037-E37T PCIe5 NVMe Controller (DRAM-less)
 	5302  PS5302-X2 PCIe5 NVMe Controller
 1989  Montilio Inc.
@@ -26558,6 +26644,8 @@
 		1af4 1100  QEMU
 	1069  Virtio 1.0 GPIO
 		1af4 1100  QEMU
+# Non-standard virtio device type 63 (virtio-wl), implemented by crosvm (ChromeOS VMM)
+	107f  Virtio wayland
 	1110  QEMU Inter-VM shared memory device
 		1af4 1100  QEMU
 1af5  Netezza Corp.
@@ -27091,6 +27179,7 @@
 	7011  RX0xxx
 1bf5  Greenliant
 	1000  G7200 series U.2 NVMe SSD
+	e040  ArmourDrive NVMe SSD (DRAM-less)
 1bfc  Duagon AG
 1bfd  EeeTOP
 1c00  WCH (Nanjing Qinheng Microelectronics Co., Ltd.)
@@ -27506,6 +27595,7 @@
 	41c3  SM2P41C3 NVMe SSD (DRAM-less)
 	41c8  SM2P41C8 NVMe SSD (DRAM-less)
 	41d3  SM2P41D3 NVMe SSD (DRAM-less)
+	41d8  SM2P41D8Q NVMe SSD (DRAM-less)
 	5236  XPG GAMMIX S70 BLADE NVMe SSD
 	5350  XPG GAMMIX S50, S50 Lite NVMe SSD
 # PREMIUM NVMe SSD for PlayStation 5
@@ -27601,6 +27691,12 @@
 		1cc4 7123  NVMe SSD UH713a U.2 3.84TB
 		1cc4 7124  NVMe SSD UH713a U.2 7.68TB
 		1cc4 7125  NVMe SSD UH713a U.2 15.36TB
+		1cc4 7412  NVMe SSD UH733a E1.S 1.6TB
+		1cc4 7413  NVMe SSD UH733a E1.S 3.2TB
+		1cc4 7414  NVMe SSD UH733a E1.S 6.4TB
+		1cc4 7422  NVMe SSD UH713a E1.S 1.92TB
+		1cc4 7423  NVMe SSD UH713a E1.S 3.84TB
+		1cc4 7424  NVMe SSD UH713a E1.S 7.68TB
 	8030  NVMe SSD Controller UH8X2X/UH7X2X series
 		1cc4 1122  NVMe SSD UH812a U.2 1.92TB
 		1cc4 1123  NVMe SSD UH812a U.2 3.84TB
@@ -28106,7 +28202,23 @@
 		1d78 7202  Aliflash V2 U.2 15mm 1.92TB NVMe SSD
 		1d78 7204  Aliflash V2 U.2 15mm 3.84TB NVMe SSD
 		1d78 7208  Aliflash V2 U.2 15mm 7.68TB NVMe SSD
-	1516  DERA D8436/D8456 NVMe SSD
+	1516  DERA D8436/D8456/D8433 NVMe SSD
+		1d78 8140  D8436 U.2 15mm 3.84TB TLC NVMe SSD
+		1d78 8141  D8456 U.2 15mm 3.2TB TLC NVMe SSD
+		1d78 8142  D8436 U.2 15mm 7.68TB TLC NVMe SSD
+		1d78 8143  D8456 U.2 15mm 6.4TB TLC NVMe SSD
+		1d78 8144  D8436 U.2 15mm 15.36TB TLC NVMe SSD
+		1d78 8145  D8456 U.2 15mm 12.8TB TLC NVMe SSD
+		1d78 8146  D8433 U.2 15mm 30.72TB QLC NVMe SSD
+		1d78 8148  D8433 U.2 15mm 61.44TB QLC NVMe SSD
+		1d78 814a  D8433 U.2 15mm 122.88TB QLC NVMe SSD
+		1d78 814c  D8433 U.2 15mm 15.36TB QLC NVMe SSD
+		1d78 8150  D8436 U.2 15mm 3.84TB TLC NVMe SSD
+		1d78 8151  D8456 U.2 15mm 3.2TB TLC NVMe SSD
+		1d78 8152  D8436 U.2 15mm 7.68TB TLC NVMe SSD
+		1d78 8153  D8456 U.2 15mm 6.4TB TLC NVMe SSD
+		1d78 8154  D8436 U.2 15mm 15.36TB TLC NVMe SSD
+		1d78 8155  D8456 U.2 15mm 12.8TB TLC NVMe SSD
 1d79  Transcend Information, Inc.
 	2262  NVMe PCIe SSD 220S/MTE662T2
 	2263  NVMe PCIe SSD 110S/112S/120S/MTE300S/MTE400S/MTE652T2 (DRAM-less)
@@ -28646,13 +28758,13 @@
 		1dee 0003  NVMe SSD SP51Y 12.8TB 2.5"U.2
 		1dee 0011  NVMe SSD SP50Y 3.84TB 2.5"U.2
 		1dee 0012  NVMe SSD SP50Y 7.68TB 2.5"U.2
-		1dee 0013  NVMe SSD SP50Y 15.36B 2.5"U.2
+		1dee 0013  NVMe SSD SP50Y 15.36TB 2.5"U.2
 		1dee 0101  NVMe SSD SP518 3.2TB 2.5"U.2
 		1dee 0102  NVMe SSD SP518 6.4TB 2.5"U.2
 		1dee 0103  NVMe SSD SP518 12.8TB 2.5"U.2
 		1dee 0111  NVMe SSD SP508 3.84TB 2.5"U.2
 		1dee 0112  NVMe SSD SP508 7.68TB 2.5"U.2
-		1dee 0113  NVMe SSD SP508 15.36B 2.5"U.2
+		1dee 0113  NVMe SSD SP508 15.36TB 2.5"U.2
 		1dee 0201  NVMe SSD SP5000 30.72TB 2.5"U.2
 		1dee 0202  NVMe SSD SP5000 61.44TB 2.5"U.2
 		1dee 1201  NVMe SSD SP5001 30.72TB 2.5"U.2
@@ -29343,6 +29455,7 @@
 	0020  Gemini-II
 		1e4c 0011  Leda-E2 rev 1.1
 		1e4c 0020  G2-Edge
+		1e4c 0030  Leda-H2
 1e50  IP3 Tech (HK) Limited
 1e52  Tenstorrent Inc
 	401e  Wormhole
@@ -29453,6 +29566,7 @@
 	2a26  Cloud Intelligent Inference Controller
 	2a30  Cloud Video Transcode Controller
 	2a32  Cloud Storage Accelerator‌
+	2a36  Cloud Intelligent Inference Controller
 1ea7  Intelliprop, Inc
 	223a  Typhon+ PCIe to Gen-Z Bridge
 	224a  IPA-PE224A CXL to Gen-Z Bridge [Sphinx]
@@ -29601,7 +29715,7 @@
 		1ee1 000a  Airglow A430 NVMe SSD U.2 3.2TB
 		1ee1 000b  Airglow A430 NVMe SSD U.2 4.8TB
 		1ee1 0012  Airglow Z400 NVMe ZNS SSD U.2 5.76TB
-1ee4  PETAIO INC
+1ee4  PetaIO INC
 	1180  PETA8118 NVMe SSD Series
 		1ee4 0015  NVMe SSD U.2 1.92TB (P8118E)
 		1ee4 0016  NVMe SSD U.2 3.84TB (P8118E)
@@ -29679,6 +29793,12 @@
 		1ee4 0b25  NVMe SSD U.2 1.6TB (P8118H3)
 		1ee4 0b26  NVMe SSD U.2 3.2TB (P8118H3)
 		1ee4 0b27  NVMe SSD U.2 6.4TB (P8118H3)
+		1ee4 0c16  NVMe SSD U.2 3.84TB (P8218Z3)
+		1ee4 0c17  NVMe SSD U.2 7.68TB (P8218Z3)
+		1ee4 0c18  NVMe SSD U.2 15.36TB (P8218Z3)
+		1ee4 0c26  NVMe SSD U.2 3.2TB (P8218Z3)
+		1ee4 0c27  NVMe SSD U.2 6.4TB (P8218Z3)
+		1ee4 0c28  NVMe SSD U.2 12.8TB (P8218Z3)
 		1ee4 3013  NVMe SSD AIC 480GB (P8118E)
 		1ee4 3014  NVMe SSD AIC 960GB (P8118E)
 		1ee4 3015  NVMe SSD AIC 1.92TB (P8118E)
@@ -29868,6 +29988,13 @@
 		1ee4 1825  NVMe SSD M.2 1.6TB (P8118H4)
 		1ee4 1826  NVMe SSD M.2 3.2TB (P8118H4)
 		1ee4 1827  NVMe SSD M.2 6.4TB (P8118H4)
+	2180  PetaIO P8218 NVMe U2 Series
+		1ee4 0416  NVMe SSD U.2 3.84TB (P8218Z3)
+		1ee4 0417  NVMe SSD U.2 7.68TB (P8218Z3)
+		1ee4 0418  NVMe SSD U.2 15.36TB (P8218Z3)
+		1ee4 0426  NVMe SSD U.2 3.2TB (P8218Z3)
+		1ee4 0427  NVMe SSD U.2 6.4TB (P8218Z3)
+		1ee4 0428  NVMe SSD U.2 12.8TB (P8218Z3)
 1ee9  SUSE LLC
 1eec  Viscore Technologies Ltd
 	0102  VSE250231S Dual-port 10Gb/25Gb Ethernet PCIe
@@ -30368,6 +30495,7 @@
 	6111  TE5481 Series NVMe PCIe Gen5x4 SSD
 1f9d  Axelera AI
 	0001  Europa AIPU
+	0002  Titania AIPU
 	1100  Metis AIPU (rev 02)
 	11aa  Metis AIPU (rev 01)
 1fa4  Shandong SinoChip Semiconductors Co., Ltd
@@ -30983,6 +31111,8 @@
 2165  Dnotitia Inc.
 # Vendor ID 2167 assigned by PCI-SIG
 2167  Belling Yoroo Tech Co.. Ltd.
+216d  Activara Technology Pte. Ltd.
+	3231  MR50104 MacRitchie PCIe Gen5 Switch
 # Baovix Technology Co., Ltd vendor ID=2178
 2178  Baovix Technology Co., Ltd
 	4000  M.2 Gen4 NVMe SSD
@@ -31000,9 +31130,22 @@
 	e820  U.2 Gen5 SSD
 	e830  U.2 Gen5 SSD
 217a  Huaxun Group Limited
-	0041  SharQ PCIE 4,0 1.92TB
-# PCIE 4.0 SSD 1.6TB
-	0042  PCIE 4.0 SSD 1.6TB
+	0031  SQ9A4 M.2 SSD 480GB
+	0032  SQ9A4 M.2 SSD 960GB
+	0033  SQ9A4 M.2 SSD 1600GB
+	0034  SQ9A4 M.2 SSD 1920GB
+	0035  SQ9A4 M.2 SSD 3200GB
+	0036  SQ9A4 M.2 SSD 3840GB
+	0037  SQ9A4 M.2 SSD 6400GB
+	0038  SQ9A4 M.2 SSD 7680GB
+	0041  SharQ 9A4 PCIE4.0 1600GB
+	0042  SharQ 9A4 PCIE4.0 1920GB
+	0043  SharQ 9A4 PCIE4.0 3200GB
+	0044  SharQ 9A4 PCIE4.0 3840GB
+	0045  SharQ 9A4 PCIE4.0 6400GB
+	0046  SharQ 9A4 PCIE4.07680GB
+	0047  SharQ 9A4 PCIE4.0 12800GB
+	0048  SharQ 9A4 PCIE4.0 15360GB
 	0512  SHARQ 005 1600GB
 	0513  SHARQ 005 1920GB
 	0514  SQ005 U.2 SSD 3.2TB
@@ -31260,6 +31403,7 @@
 		434e 0004  CN5000 SuperNIC, Dual Port, QSFP-DD, x16 PCIe Gen 5, II
 	0002  CN6000 HFI Silicon, Dual Port, BGA [discrete]
 		434e 0001  CN6000 SuperNIC, Single Port, QSFP-DD, x16 PCIe Gen 6
+		434e 0002  CN6000 SuperNIC, Single Port, QSFP-DD, x16 PCIe Gen 6, II
 	8001  CN5000 Switch Silicon, 48 Port, BGA
 # Add CN5000 Switch
 		434e 0101  CN5000 Switch
@@ -31849,8 +31993,6 @@
 	0000  HTLv-1 / HTLv-2 / HTLv-13 / HTLv-23
 	0011  HTLv-53
 7bde  MIDAC Corporation
-7f70  Arrow Lake-S PCH CNVi WiFi
-	0094  WiFi 6E AX211 160MHz
 7fed  PowerTV
 8008  Quancom Electronic GmbH
 	0010  WDOG1 [PCI-Watchdog 1]
@@ -35274,9 +35416,10 @@
 	2088  Sky Lake-E DDRIO Registers
 	208d  Sky Lake-E CHA Registers
 	208e  Sky Lake-E CHA Registers
-# Engineering sample GPU
-	2240  Larrabee
-	2241  Larrabee
+	2240  Larrabee E0
+	2241  Larrabee E1
+	2242  Larrabee Ec
+	2243  Larrabee E3
 	2249  Knights Ferry coprocessor
 	224a  Knights Ferry coprocessor
 	2250  Xeon Phi coprocessor 5100 series
@@ -38133,47 +38276,50 @@
 		8086 4210  Dual Band Wireless-AC 3165
 	3184  GeminiLake [UHD Graphics 605]
 	3185  GeminiLake [UHD Graphics 600]
-	318c  Celeron/Pentium Silver Processor Dynamic Platform and Thermal Framework Processor Participant
+	318c  Pentium Silver/Celeron Processors DPTF
 	318e  Celeron/Pentium Silver Processor NorthPeak
-	3190  Celeron/Pentium Silver Processor Gaussian Mixture Model
-	3192  Gemini Lake P2SB
-	3196  Unknown P2SB serial controller
-	3197  Celeron/Pentium Silver Processor PCI-default ISA-bridge
-	3198  Celeron/Pentium Silver Processor High Definition Audio
+	3190  Pentium Silver/Celeron Processors GNA
+	3192  Pentium Silver/Celeron Processors P2SB
+	3194  Pentium Silver/Celeron Processors PMC
+	3196  Pentium Silver/Celeron Processors Fast SPI
+	3197  Pentium Silver/Celeron Processors eSPI
+	3198  Pentium Silver/Celeron Processors HD Audio
 		17aa 380b  V130-15IGM Laptop (Lenovo) - Type 81HL
 	319a  Celeron/Pentium Silver Processor Trusted Execution Engine Interface
-	31a2  Celeron/Pentium Silver Processor Integrated Sensor Solution
-	31a8  Celeron/Pentium Silver Processor USB 3.0 xHCI Controller
+	31a2  Pentium Silver/Celeron Processors ISH
+	31a8  Pentium Silver/Celeron Processors USB xHCI
 		1849 31a8  Celeron/Pentium Silver Processor USB 3.0 xHCI Controller
-	31ac  Celeron/Pentium Silver Processor I2C 0
-	31ae  Celeron/Pentium Silver Processor I2C 1
-	31b0  Celeron/Pentium Silver Processor I2C 2
-	31b2  Celeron/Pentium Silver Processor I2C 3
-	31b4  Celeron/Pentium Silver Processor I2C 4
-	31b6  Celeron/Pentium Silver Processor I2C 5
-	31b8  Celeron/Pentium Silver Processor I2C 6
-	31ba  Celeron/Pentium Silver Processor I2C 7
-	31bc  Celeron/Pentium Silver Processor Serial IO UART Host Controller
+	31aa  Pentium Silver/Celeron Processors USB xDCI
+	31ac  Pentium Silver/Celeron Processors I2C #0
+	31ae  Pentium Silver/Celeron Processors I2C #1
+	31b0  Pentium Silver/Celeron Processors I2C #2
+	31b2  Pentium Silver/Celeron Processors I2C #3
+	31b4  Pentium Silver/Celeron Processors I2C #4
+	31b6  Pentium Silver/Celeron Processors I2C #5
+	31b8  Pentium Silver/Celeron Processors I2C #6
+	31ba  Pentium Silver/Celeron Processors I2C #7
+	31bc  Pentium Silver/Celeron Processors UART #0
 	31be  Celeron/Pentium Silver Processor Serial IO UART Host Controller
-	31c0  Celeron/Pentium Silver Processor Serial IO UART Host Controller
-	31c2  Celeron/Pentium Silver Processor Serial IO SPI Host Controller
+	31c0  Pentium Silver/Celeron Processors UART #2
+	31c2  Pentium Silver/Celeron Processors SPI #0
 	31c4  Celeron/Pentium Silver Processor Serial IO SPI Host Controller
 	31c6  Celeron/Pentium Silver Processor Serial IO SPI Host Controller
-	31cc  Celeron/Pentium Silver Processor SDA Standard Compliant SD Host Controller
-	31d4  Celeron/Pentium Silver Processor Gaussian Mixture Model
-	31d6  Gemini Lake PCI Express Root Port
-	31d7  Gemini Lake PCI Express Root Port
-	31d8  Gemini Lake PCI Express Root Port
-	31d9  Gemini Lake PCI Express Root Port
-	31da  Gemini Lake PCI Express Root Port
-	31db  Gemini Lake PCI Express Root Port
-	31dc  Gemini Lake PCH CNVi WiFi
+	31cc  Pentium Silver/Celeron Processors eMMC
+	31d4  Pentium Silver/Celeron Processors SMBus
+	31d6  Pentium Silver/Celeron Processors PCIe Root Port
+	31d7  Pentium Silver/Celeron Processors PCIe Root Port
+	31d8  Pentium Silver/Celeron Processors PCIe Root Port
+	31d9  Pentium Silver/Celeron Processors PCIe Root Port
+	31da  Pentium Silver/Celeron Processors PCIe Root Port
+	31db  Pentium Silver/Celeron Processors PCIe Root Port
+	31dc  Pentium Silver/Celeron Processors CNVi Wi-Fi/Bluetooth
 		1a56 1552  Killer(R) Wireless-AC 1550i Wireless Network Adapter (9560NGW)
 		8086 0034  Wireless-AC 9560
-	31e3  Celeron/Pentium Silver Processor SATA Controller
-	31e8  Celeron/Pentium Silver Processor LPC Controller
+	31e3  Pentium Silver/Celeron Processors SATA
+	31e8  Pentium Silver/Celeron Processors LPC
+	31ec  Pentium Silver/Celeron Processors Shared SRAM
 	31ee  Celeron/Pentium Silver Processor Serial IO UART Host Controller
-	31f0  Gemini Lake Host Bridge
+	31f0  Pentium Silver/Celeron Processors Host Bridge/DRAM Controller
 	3200  GD31244 PCI-X SATA HBA
 		1775 c200  C2K onboard SATA host bus adapter
 	3240  Xeon 6900 6700 6500 Series with P-Cores Processors UPI Misc
@@ -38302,43 +38448,68 @@
 	347c  Ice Lake PCI Express Root Port C
 	347d  Ice Lake PCI Express Root Port D
 	347e  Ice Lake Xeon Non-Transparent Bridge
-	3482  Ice Lake-LP LPC Controller
-	34a3  Ice Lake-LP SMBus Controller
-	34a4  Ice Lake-LP SPI Controller
-	34a8  Ice Lake-LP Serial IO UART Controller #0
-	34a9  Ice Lake-LP Serial IO UART Controller #1
-	34aa  Ice Lake-LP Serial IO SPI Controller #0
-	34ab  Ice Lake-LP Serial IO SPI Controller #1
-	34b0  Ice Lake-LP PCI Express Root Port #9
-	34b1  Ice Lake-LP PCIe Port #10
-	34b4  Ice Lake-LP PCIe Port #13
-	34b5  Ice Lake-LP PCIe Port #14
-	34b7  Ice Lake-LP PCI Express Root Port #16
-	34b8  Ice Lake-LP PCIe Port #1
-	34ba  Ice Lake-LP PCI Express Root Port #3
-	34bb  Ice Lake-LP PCIe Port #4
-	34bc  Ice Lake-LP PCI Express Root Port #5
-	34bd  Ice Lake-LP PCIe Port #6
-	34be  Ice Lake-LP PCIe Port #7
-	34bf  Ice Lake-LP PCIe Port #8
-	34c4  Ice Lake-LP SD Host Controller
-	34c5  Ice Lake-LP Serial IO I2c Controller #4
-	34c6  Ice Lake-LP Serial IO I2c Controller #5
-	34c8  Ice Lake-LP Smart Sound Technology Audio Controller
-	34d3  Ice Lake-LP SATA Controller [AHCI mode]
-	34e0  Ice Lake-LP Management Engine
-	34e8  Ice Lake-LP Serial IO I2C Controller #0
-	34e9  Ice Lake-LP Serial IO I2C Controller #1
-	34ea  Ice Lake-LP Serial IO I2C Controller #2
-	34eb  Ice Lake-LP Serial IO I2C Controller #3
-	34ed  Ice Lake-LP USB 3.1 xHCI Host Controller
-	34ef  Ice Lake-LP DRAM Controller
-	34f0  Ice Lake-LP PCH CNVi WiFi
+	3480  495 Series Chipset On-Package eSPI
+	3481  495 Series Chipset On-Package U Full Featured ES eSPI
+	3482  495 Series Chipset On-Package U Premium eSPI
+	3486  495 Series Chipset On-Package Y Full Featured ES eSPI
+	3487  495 Series Chipset On-Package Y Premium eSPI
+	349f  495 Series Chipset On-Package eSPI
+	34a0  495 Series Chipset On-Package P2SB
+	34a1  495 Series Chipset On-Package PMC
+	34a3  495 Series Chipset On-Package SMBus
+	34a4  495 Series Chipset On-Package SPI (flash)
+	34a8  495 Series Chipset On-Package UART #0
+	34a9  495 Series Chipset On-Package UART #1
+	34aa  495 Series Chipset On-Package GSPI #0
+	34ab  495 Series Chipset On-Package GSPI #1
+	34b0  495 Series Chipset On-Package PCIe Root Port #9
+	34b1  495 Series Chipset On-Package PCIe Root Port #10
+	34b2  495 Series Chipset On-Package PCIe Root Port #11
+	34b3  495 Series Chipset On-Package PCIe Root Port #12
+	34b4  495 Series Chipset On-Package PCIe Root Port #13
+	34b5  495 Series Chipset On-Package PCIe Root Port #14
+	34b6  495 Series Chipset On-Package PCIe Root Port #15
+	34b7  495 Series Chipset On-Package PCIe Root Port #16
+	34b8  495 Series Chipset On-Package PCIe Root Port #1
+	34b9  495 Series Chipset On-Package PCIe Root Port #2
+	34ba  495 Series Chipset On-Package PCIe Root Port #3
+	34bb  495 Series Chipset On-Package PCIe Root Port #4
+	34bc  495 Series Chipset On-Package PCIe Root Port #5
+	34bd  495 Series Chipset On-Package PCIe Root Port #6
+	34be  495 Series Chipset On-Package PCIe Root Port #7
+	34bf  495 Series Chipset On-Package PCIe Root Port #8
+	34c4  495 Series Chipset On-Package eMMC
+	34c5  495 Series Chipset On-Package I2C #4
+	34c6  495 Series Chipset On-Package I2C #5
+	34c7  495 Series Chipset On-Package UART #2
+	34c8  495 Series Chipset On-Package AVS
+	34cf  495 Series Chipset On-Package AVS
+	34d3  495 Series Chipset On-Package SATA (AHCI)
+	34d5  495 Series Chipset On-Package SATA (RAID 0/1/5/10) no premium
+	34d7  495 Series Chipset On-Package SATA (RAID 0/1/5/10) premium
+	34e0  495 Series Chipset On-Package CSME HECI #1
+	34e1  495 Series Chipset On-Package CSME HECI #2
+	34e2  495 Series Chipset On-Package CSME IDE-R
+	34e3  495 Series Chipset On-Package CSME KT-R
+	34e4  495 Series Chipset On-Package CSME HECI #3
+	34e5  495 Series Chipset On-Package CSME HECI #4
+	34e8  495 Series Chipset On-Package I2C #0
+	34e9  495 Series Chipset On-Package I2C #1
+	34ea  495 Series Chipset On-Package I2C #2
+	34eb  495 Series Chipset On-Package I2C #3
+	34ed  495 Series Chipset On-Package USB (10 Gb/s) xHCI
+	34ee  495 Series Chipset On-Package USB (5 Gb/s) xDCI
+	34ef  495 Series Chipset On-Package Shared SRAM
+	34f0  495 Series Chipset On-Package CNVi Wi-Fi/Bluetooth
 		1a56 1552  Killer(R) Wireless-AC 1550i Wireless Network Adapter (9560NGW)
 		8086 0074  Wi-Fi 6 AX201
 		8086 0264  Wireless-AC 9461
-	34f8  Ice Lake-LP SD Controller
-	34fc  Ice Lake-LP Integrated Sensor Solution
+	34f1  495 Series Chipset On-Package CNVi Wi-Fi/Bluetooth
+	34f2  495 Series Chipset On-Package CNVi Wi-Fi/Bluetooth
+	34f3  495 Series Chipset On-Package CNVi Wi-Fi/Bluetooth
+	34f8  495 Series Chipset On-Package SDXC
+	34fb  495 Series Chipset On-Package GSPI #2
+	34fc  495 Series Chipset On-Package ISH
 	3500  6311ESB/6321ESB PCI Express Upstream Port
 		103c 31fe  ProLiant DL140 G3
 		15d9 9680  X7DBN Motherboard
@@ -39231,45 +39402,64 @@
 	4538  Elkhart Lake PCI-e Root Complex
 	4555  Elkhart Lake [UHD Graphics Gen11 16EU]
 	4571  Elkhart Lake [UHD Graphics Gen11 32EU]
-# Seems to be different than ID 4602
-	4601  Alder Lake-U15 Host and DRAM Controller
-	4602  Alder Lake Host and DRAM Controller
-	460d  12th Gen Core Processor PCI Express x16 Controller #1
-	4619  Core i9/i7/i5/i3 Host Bridge/DRAM Registers
-	461b  Alder Lake-N Processor Host Bridge/DRAM Registers
-	461c  Alder Lake-N Processor Host Bridge/DRAM Registers
-	461d  Alder Lake Innovation Platform Framework Processor Participant
+	4601  12th Gen Core Processor 2P+8E Host Bridge/DRAM Controller
+	4602  12th Gen Core Processor 2P+8E Host Bridge/DRAM Controller
+	4609  12th Gen Core Processor 2P+4E Host Bridge/DRAM Controller
+	460a  12th Gen Core Processor 2P+4E Host Bridge/DRAM Controller
+	460d  12th/13th/14th Gen Core Processor PCIe Root Port
+	460e  12th/13th/14th Gen Core Processor USB xDCI
+	4610  12th/14th Gen Core Processor 2P+0E Host Bridge/DRAM Controller
+	4617  Core i3 N300/N305|Core 3 N350/N355 Processor Host Bridge/DRAM Controller
+	4619  12th Gen Core Processor 1P+4E Host Bridge/DRAM Controller
+	461a  12th Gen Core Processor 1P+4E Host Bridge/DRAM Controller
+	461b  N200/N250 Processor Host Bridge/DRAM Controller
+	461c  N100/N150 Processor Host Bridge/DRAM Controller
+	461d  12th/13th/14th Gen Core Processor DTT
 		1028 0b10  Precision 3571
-	461e  Alder Lake-P Thunderbolt 4 USB Controller
+	461e  12th/13th/14th Gen Core Processor USB xHCI
 		1028 0b10  Precision 3571
-	461f  Alder Lake-P Thunderbolt 4 PCI Express Root Port #3
+	461f  12th/13th/14th Gen Core Processor Thunderbolt PCIe Root Port #3
+	4621  12th Gen Core Processor 4P+8E Host Bridge/DRAM Controller
+	4623  12th Gen Core Processor 4P+8E Host Bridge/DRAM Controller
 	4626  Alder Lake-P Integrated Graphics Controller
 	4628  Alder Lake-UP3 GT2 [UHD Graphics]
-	4629  12th Gen Core Processor Host Bridge/DRAM Registers
+	4629  12th Gen Core Processor 4P+4E Host Bridge/DRAM Controller
 	462a  AlderLake-P [UHD Graphics]
-	462f  Alder Lake-P Thunderbolt 4 PCI Express Root Port #2
+	462b  12th Gen Core Processor 4P+8E Host Bridge/DRAM Controller
+	462d  12th/13th/14th Gen Core Processor PCIe Root Port
+	462e  Core i3 N300/N305|Core 3 N350/N355|N100/N150/N200/N250 Processor IPU
+	462f  12th/13th/14th Gen Core Processor Thunderbolt PCIe Root Port #2
+	4630  12th/13th/14th Gen Core Processor 4P+0E Host Bridge/DRAM Controller
 	4636  AlderLake-P [UHD Graphics]
+	4637  12th/13th Gen Core Processor 8P+8E Host Bridge/DRAM Controller
 	4638  AlderLake-P [UHD Graphics]
 	463a  AlderLake-P [UHD Graphics]
-	463d  12th Gen Core Processor PCI Express x4 Controller #2
-	463e  Alder Lake-P Thunderbolt 4 NHI #0
+	463b  12th/13th Gen Core Processor 6P+8E Host Bridge/DRAM Controller
+	463d  12th/13th/14th Gen Core Processor PCIe Root Port
+	463e  12th/13th/14th Gen Core Processor Thunderbolt DMA0
 		1028 0b10  Precision 3571
-	463f  Alder Lake-P Thunderbolt 4 PCI Express Root Port #1
-	4641  12th Gen Core Processor Host Bridge/DRAM Registers
+	463f  12th/13th/14th Gen Core Processor Thunderbolt PCIe Root Port #1
+	4640  13th/14th Gen Core Processor 6P+8E Host Bridge/DRAM Controller
+	4641  12th Gen Core Processor 6P+8E Host Bridge/DRAM Controller
 		1028 0b10  Precision 3571
-	464d  12th Gen Core Processor PCI Express x4 Controller #0
-	464e  Alder Lake-N Processor USB 3.2 xHCI Controller
-	464f  12th Gen Core Processor Gaussian & Neural Accelerator
+	4647  13th Gen Core Processor 6P+4E Host Bridge/DRAM Controller
+	4648  12th/13th/14th Gen Core Processor 6P+4E Host Bridge/DRAM Controller
+	4649  12th Gen Core Processor 6P+4E Host Bridge/DRAM Controller
+	464d  12th/13th/14th Gen Core Processor PCIe Root Port
+	464e  Core i3 N300/N305|Core 3 N350/N355|N100/N150/N200/N250 Processor USB xHCI
+	464f  12th/13th/14th Gen Core Processor GNA
 		1028 0b10  Precision 3571
-	4650  12th Gen Core Processor Host Bridge
-	465d  Alder Lake Imaging Signal Processor
-	4660  12th Gen Core Processor Host Bridge/DRAM Registers
-	4668  12th Gen Core Processor Host Bridge/DRAM Registers
-	466d  Alder Lake-P Thunderbolt 4 NHI #1
-	466e  Alder Lake-P Thunderbolt 4 PCI Express Root Port #0
-	467d  Platform Monitoring Technology
-	467e  GNA Scoring Accelerator
-	467f  Volume Management Device NVMe RAID Controller
+	4650  12th Gen Core Processor 6P+0E Host Bridge/DRAM Controller
+	465d  12th/13th/14th Gen Core Processor IPU
+	465e  Core i3 N300/N305|Core 3 N350/N355|N100/N150/N200/N250 Processor USB xDCI
+	4660  12th Gen Core Processor 8P+8E Host Bridge/DRAM Controller
+	4668  12th Gen Core Processor 8P+4E Host Bridge/DRAM Controller
+	466d  12th/13th/14th Gen Core Processor Thunderbolt DMA1
+	466e  12th/13th/14th Gen Core Processor Thunderbolt PCIe Root Port #0
+	466f  12th/13th/14th Gen Core Processor Trace Hub
+	467d  12th/13th/14th Gen Core Processor Crash Log and Telemetry
+	467e  Core i3 N300/N305|Core 3 N350/N355|N100/N150/N200/N250 Processor GNA
+	467f  12th/13th/14th Gen Core Processor VMD
 	4680  Alder Lake-S GT1 [UHD Graphics 770]
 	4682  Alder Lake-S GT1 [UHD Graphics 730]
 	4688  Alder Lake-HX GT1 [UHD Graphics 770]
@@ -39344,9 +39534,74 @@
 	4c8b  RocketLake-S GT1 [UHD Graphics 730]
 	4c90  11th Gen Core Processor 8C WS GT1 [UHD Graphics P750]
 	4c9a  RocketLake-S [UHD Graphics]
-	4d62  Core Processors (Series 3 for Edge) CSME HECI #1
-	4d63  Core Processors (Series 3 for Edge) CSME HECI #2
-	4d64  Core Processors (Series 3 for Edge) CSME HECI #3
+	4d00  Core Processor (Series 3) eSPI
+	4d1f  Core Processor (Series 3) eSPI
+	4d20  Core Processor (Series 3) P2SB
+	4d21  Core Processor (Series 3) PMC
+	4d22  Core Processor (Series 3) SMBus
+	4d23  Core Processor (Series 3) SPI (flash)
+	4d24  Core Processor (Series 3) Trace Hub
+	4d25  Core Processor (Series 3) UART #0
+	4d26  Core Processor (Series 3) UART #1
+	4d27  Core Processor (Series 3) GSPI #0
+	4d28  Core Processor (Series 3) HD Audio
+	4d29  Core Processor (Series 3) HD Audio
+	4d2a  Core Processor (Series 3) HD Audio
+	4d2b  Core Processor (Series 3) HD Audio
+	4d2c  Core Processor (Series 3) HD Audio
+	4d2d  Core Processor (Series 3) HD Audio
+	4d2e  Core Processor (Series 3) HD Audio
+	4d2f  Core Processor (Series 3) HD Audio
+	4d30  Core Processor (Series 3) GSPI #1
+	4d31  Core Processor (Series 3) USB-C xHCI
+	4d33  Core Processor (Series 3) Thunderbolt DMA0
+	4d3c  Core Processor (Series 3) PCIe Root Port #1
+	4d3d  Core Processor (Series 3) PCIe Root Port #2
+	4d3e  Core Processor (Series 3) PCIe Root Port #3
+	4d3f  Core Processor (Series 3) PCIe Root Port #4
+	4d40  Core Processor (Series 3) CNVi WiFi
+	4d41  Core Processor (Series 3) CNVi WiFi
+	4d42  Core Processor (Series 3) CNVi WiFi
+	4d43  Core Processor (Series 3) CNVi WiFi
+	4d44  Core Processor (Series 3) IEH #0
+	4d45  Core Processor (Series 3) ISH
+	4d46  Core Processor (Series 3) GSPI #2
+	4d47  Core Processor (Series 3) UFS
+	4d48  Core Processor (Series 3) THC #0 ID1
+	4d49  Core Processor (Series 3) THC #0 ID2
+	4d4a  Core Processor (Series 3) THC #1 ID1
+	4d4b  Core Processor (Series 3) THC #1 ID2
+	4d4c  Core Processor (Series 3) P2SB
+	4d4e  Core Processor (Series 3) USB-C PCIe Root Port #21
+	4d4f  Core Processor (Series 3) USB-C PCIe Root Port #22
+	4d50  Core Processor (Series 3) I2C #4
+	4d51  Core Processor (Series 3) I2C #5
+	4d52  Core Processor (Series 3) UART #2
+	4d53  Core Processor (Series 3) IEH #1
+	4d5c  Core Processor (Series 3) PCIe Root Port #6
+	4d5d  Core Processor (Series 3) CSME HECI #1
+	4d5e  Core Processor (Series 3) CSME HECI #2
+	4d5f  Core Processor (Series 3) CSME HECI #3
+	4d61  Core Processor (Series 3) PCIe Root Port #5
+	4d62  Core Processor (Series 3) CSME HECI #1
+	4d63  Core Processor (Series 3) CSME HECI #2
+	4d64  Core Processor (Series 3) CSME HECI #3
+	4d6f  Core Processor (Series 3) I3C #2
+	4d70  Core Processor (Series 3) CSME HECI #1 (CSE)
+	4d71  Core Processor (Series 3) CSME HECI #2 (CSE)
+	4d72  Core Processor (Series 3) CSME IDE-R
+	4d73  Core Processor (Series 3) CSME KT-R
+	4d74  Core Processor (Series 3) CSME HECI #3 (CSE)
+	4d75  Core Processor (Series 3) CSME HECI #4 (CSE)
+	4d76  Core Processor (Series 3) CNVi Bluetooth
+	4d78  Core Processor (Series 3) I2C #0
+	4d79  Core Processor (Series 3) I2C #1
+	4d7a  Core Processor (Series 3) I2C #2
+	4d7b  Core Processor (Series 3) I2C #3
+	4d7c  Core Processor (Series 3) I3C #1
+	4d7d  Core Processor (Series 3) USB xHCI
+	4d7e  Core Processor (Series 3) USB xDCI
+	4d7f  Core Processor (Series 3) Shared SRAM
 	4d87  Jasper Lake eSPI Controller
 	4da3  Jasper Lake SMBus
 	4da4  Jasper Lake SPI Controller
@@ -39439,61 +39694,85 @@
 	504a  EP80579 Reserved
 	504b  EP80579 Reserved
 	504c  EP80579 Integrated Processor with QuickAssist TDM
-	5181  Alder Lake PCH-P LPC/eSPI Controller
-	5182  Alder Lake PCH eSPI Controller
+	5180  600/700 Series Chipset On-Package eSPI
+	5181  600/700 Series Chipset On-Package eSPI
+	5182  600/700 Series Chipset On-Package eSPI
 		1028 0b10  Precision 3571
-	5187  Alder Lake LPC Controller
-	519d  Raptor Lake LPC/eSPI Controller
+	5187  600/700 Series Chipset On-Package eSPI
+	519d  600/700 Series Chipset On-Package eSPI
 		1028 0c06  Precision 3580
-	51a3  Alder Lake PCH-P SMBus Host Controller
-		1028 0b10  Precision 3571
-		1028 0c06  Precision 3580
-	51a4  Alder Lake-P PCH SPI Controller
-		1028 0b10  Precision 3571
-		1028 0c06  Precision 3580
-	51a8  Alder Lake PCH UART #0
-	51a9  Alder Lake PCH UART #1
-	51aa  Alder Lake SPI Controller
-	51ab  Alder Lake SPI Controller
-	51b0  Alder Lake PCI Express Root Port #9
-	51b1  Alder Lake PCI Express x1 Root Port #10
-	51b2  Alder Lake PCI Express x1 Root Port #11
-	51b3  Alder Lake PCI Express Root Port #12
-	51bb  Alder Lake-P PCH PCIe Root Port #4
-	51bc  Alder Lake PCI Express x4 Root Port #5
-	51bd  Alder Lake-P PCH PCIe Root Port #6
-	51bf  Alder Lake PCH-P PCI Express Root Port #9
-	51c5  Alder Lake-P Serial IO I2C Controller #0
-	51c6  Alder Lake-P Serial IO I2C Controller #1
-	51c8  Alder Lake PCH-P High Definition Audio Controller
-		1028 0b10  Precision 3571
-	51ca  Raptor Lake-P/U/H cAVS
-		1028 0c06  Precision 3580
-	51cc  Alder Lake Smart Sound Technology Audio Controller
-	51d3  Alder Lake-P SATA AHCI Controller
-		1028 0b10  Precision 3571
-	51d8  Alder Lake-P Serial IO I2C Controller #2
-	51d9  Alder Lake-P Serial IO I2C Controller #3
-	51e0  Alder Lake PCH HECI Controller
+	519f  600/700 Series Chipset On-Package eSPI
+	51a0  600/700 Series Chipset On-Package P2SB
+	51a1  600/700 Series Chipset On-Package PMC
+	51a3  600/700 Series Chipset On-Package SMBus
 		1028 0b10  Precision 3571
 		1028 0c06  Precision 3580
-	51e3  Alder Lake AMT SOL Redirection
-		1028 0b10  Precision 3571
-	51e8  Alder Lake PCH Serial IO I2C Controller #0
+	51a4  600/700 Series Chipset On-Package SPI (flash)
 		1028 0b10  Precision 3571
 		1028 0c06  Precision 3580
-	51e9  Alder Lake PCH Serial IO I2C Controller #1
+	51a6  600/700 Series Chipset On-Package Trace Hub
+	51a8  600/700 Series Chipset On-Package UART #0
+	51a9  600/700 Series Chipset On-Package UART #1
+	51aa  600/700 Series Chipset On-Package GSPI #0
+	51ab  600/700 Series Chipset On-Package GSPI #1
+	51b0  600/700 Series Chipset On-Package PCIe Root Port #9
+	51b1  600/700 Series Chipset On-Package PCIe Root Port #10
+	51b2  600/700 Series Chipset On-Package PCIe Root Port #11
+	51b3  600/700 Series Chipset On-Package PCIe Root Port #12
+	51b8  600/700 Series Chipset On-Package PCIe Root Port #1
+	51b9  600/700 Series Chipset On-Package PCIe Root Port #2
+	51ba  600/700 Series Chipset On-Package PCIe Root Port #3
+	51bb  600/700 Series Chipset On-Package PCIe Root Port #4
+	51bc  600/700 Series Chipset On-Package PCIe Root Port #5
+	51bd  600/700 Series Chipset On-Package PCIe Root Port #6
+	51be  600/700 Series Chipset On-Package PCIe Root Port #7
+	51bf  600/700 Series Chipset On-Package PCIe Root Port #8
+	51c5  600/700 Series Chipset On-Package I2C #4
+	51c6  600/700 Series Chipset On-Package I2C #5
+	51c7  600/700 Series Chipset On-Package UART #2
+	51c8  600/700 Series Chipset On-Package HD Audio
+		1028 0b10  Precision 3571
+	51c9  600/700 Series Chipset On-Package HD Audio
+	51ca  600/700 Series Chipset On-Package HD Audio
+		1028 0c06  Precision 3580
+	51cb  600 Series Chipset On-Package HD Audio
+	51cc  600 Series Chipset On-Package HD Audio
+	51cd  600 Series Chipset On-Package HD Audio
+	51ce  600 Series Chipset On-Package HD Audio
+	51cf  600/700 Series Chipset On-Package HD Audio
+	51d0  600/700 Series Chipset On-Package THC #0
+	51d1  600/700 Series Chipset On-Package THC #1
+	51d3  600/700 Series Chipset On-Package SATA (AHCI)
+		1028 0b10  Precision 3571
+	51d7  600/700 Series Chipset On-Package SATA (RAID 0/1/5/10) Premium
+	51d8  600/700 Series Chipset On-Package I2C #6
+	51d9  600/700 Series Chipset On-Package I2C #7
+	51da  600/700 Series Chipset On-Package UART #3
+	51e0  600/700 Series Chipset On-Package CSME HECI #1
 		1028 0b10  Precision 3571
 		1028 0c06  Precision 3580
-	51ea  Alder Lake PCH Serial IO I2C Controller #2
-	51eb  Alder Lake PCH Serial IO I2C Controller #3
-	51ed  Alder Lake PCH USB 3.2 xHCI Host Controller
+	51e1  600/700 Series Chipset On-Package CSME HECI #2
+	51e2  600/700 Series Chipset On-Package CSME IDE-R
+	51e3  600/700 Series Chipset On-Package CSME KT-R
+		1028 0b10  Precision 3571
+	51e4  600/700 Series Chipset On-Package CSME HECI #3
+	51e5  600/700 Series Chipset On-Package CSME HECI #4
+	51e8  600/700 Series Chipset On-Package I2C #0
 		1028 0b10  Precision 3571
 		1028 0c06  Precision 3580
-	51ef  Alder Lake PCH Shared SRAM
+	51e9  600/700 Series Chipset On-Package I2C #1
 		1028 0b10  Precision 3571
 		1028 0c06  Precision 3580
-	51f0  Alder Lake-P PCH CNVi WiFi
+	51ea  600/700 Series Chipset On-Package I2C #2
+	51eb  600/700 Series Chipset On-Package I2C #3
+	51ed  600/700 Series Chipset On-Package USB (10 Gb/s) xHCI
+		1028 0b10  Precision 3571
+		1028 0c06  Precision 3580
+	51ee  600/700 Series Chipset On-Package USB (5 Gb/s) xDCI
+	51ef  600/700 Series Chipset On-Package Shared SRAM
+		1028 0b10  Precision 3571
+		1028 0c06  Precision 3580
+	51f0  600/700 Series Chipset On-Package CNVi Wi-Fi
 		1a56 1652  Dual Band Wi-Fi 6(802.11ax) Killer AX1650i 160MHz 2x2 [Cyclone Peak]
 		1a56 1671  Dual Band Wi-Fi 6E(802.11ax) AX1675s 160MHz 2x2 [Garfield Peak]
 		1a56 1672  Dual Band Wi-Fi 6E(802.11ax) AX1675i 160MHz 2x2 [Garfield Peak]
@@ -39511,17 +39790,22 @@
 		8086 4070  Dual Band Wi-Fi 6(802.11ax) AX201 160MHz 2x2 [Harrison Peak]
 		8086 4090  Dual Band Wi-Fi 6E(802.11ax) AX211 160MHz 2x2 [Garfield Peak]
 		8086 42a4  Dual Band Wi-Fi 5(802.11ac) Wireless-AC 9462 80MHz 1x1 [Jefferson Peak]
-	51f1  Raptor Lake PCH CNVi WiFi
+	51f1  600/700 Series Chipset On-Package CNVi Wi-Fi
 		8086 4090  Wi-Fi 6E AX211 160MHz
-	51fc  Alder Lake-P Integrated Sensor Hub
+	51f2  600/700 Series Chipset On-Package CNVi Wi-Fi
+	51f3  600/700 Series Chipset On-Package CNVi Wi-Fi
+	51fb  600/700 Series Chipset On-Package GSPI #2
+	51fc  600/700 Series Chipset On-Package ISH
 		1028 0b10  Precision 3571
 		1028 0c06  Precision 3580
-	51ff  Alder Lake UFS Controller
+	51ff  600/700 Series Chipset On-Package UFS
 	5200  EtherExpress PRO/100 Intelligent Server PCI Bridge
 	5201  EtherExpress PRO/100 Intelligent Server Fast Ethernet Controller
 		8086 0001  EtherExpress PRO/100 Server Ethernet Adapter
 	530d  80310 (IOP) IO Processor
+	5480  N-Series Processor Chipset On-Package eSPI
 	5481  Alder Lake-N PCH eSPI Controller
+	549f  N-Series Processor Chipset On-Package eSPI
 # https://edc.intel.com/content/www/us/en/design/products/platforms/processor-and-core-i3-n-series-datasheet-volume-1-of-2/002/pch-device-and-revision-ids/
 	54a0  Alder Lake-N P2SB Bridge
 	54a1  Alder Lake-N Power Management Controller (PMC)
@@ -43337,6 +43621,7 @@ edd8  ARK Logic Inc
 	a099  2000PV [Stingray]
 	a0a1  2000MT
 	a0a9  2000MI
+	a0b1  2000MI+ (Quadro64)
 efab  Enfabrica
 # Found on M2N68-AM Motherboard
 f043  ASUSTeK Computer Inc. (Wrong ID)

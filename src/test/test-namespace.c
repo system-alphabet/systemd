@@ -232,11 +232,13 @@ TEST(protect_kernel_logs) {
 }
 
 TEST(idmapping_supported) {
-        ASSERT_OK(is_idmapping_supported(RUNSTATEDIR));
-        ASSERT_OK(is_idmapping_supported(LOCALSTATEDIR "/lib"));
-        ASSERT_OK(is_idmapping_supported(LOCALSTATEDIR "/cache"));
-        ASSERT_OK(is_idmapping_supported(LOCALSTATEDIR "/log"));
-        ASSERT_OK(is_idmapping_supported(SYSCONF_DIR));
+        FOREACH_STRING(path, LOCALSTATEDIR "/lib", LOCALSTATEDIR "/cache", LOCALSTATEDIR "/log", SYSCONF_DIR)
+                ASSERT_OK(is_idmapping_supported_at(AT_FDCWD, path));
+
+        _cleanup_close_ int fd = ASSERT_OK(xopenat(AT_FDCWD, RUNSTATEDIR, O_PATH|O_DIRECTORY));
+        int r = ASSERT_OK(is_idmapping_supported_at(AT_FDCWD, RUNSTATEDIR));
+        ASSERT_EQ(is_idmapping_supported_at(fd, /* path= */ NULL), r);
+        ASSERT_EQ(is_idmapping_supported_at(fd, ""), r);
 }
 
 TEST(namespace_is_init) {

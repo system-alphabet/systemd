@@ -16,6 +16,7 @@
 #include "capability-list.h"
 #include "capability-util.h"
 #include "cgroup-setup.h"
+#include "chase.h"
 #include "coredump-util.h"
 #include "cpu-set-util.h"
 #include "creds-util.h"
@@ -124,6 +125,20 @@ int exec_context_apply_tty_size(
         }
 
         return terminal_set_size_fd(output_fd, tty_path, rows, cols);
+}
+
+bool exec_context_tty_graceful_without_console(const ExecContext *context, const ExecParameters *parameters) {
+        int r;
+
+        assert(context);
+
+        if ((parameters && parameters->stdin_fd >= 0) || !exec_context_tty_graceful_on_console(context))
+                return false;
+
+        r = dev_console_usable();
+        if (r < 0)
+                log_debug_errno(r, "Failed to determine whether the console is usable, assuming it is: %m");
+        return r == 0;
 }
 
 void exec_context_tty_reset(const ExecContext *context, const ExecParameters *parameters, sd_id128_t invocation_id) {
@@ -1304,7 +1319,7 @@ void exec_context_dump(const ExecContext *c, FILE* f, const char *prefix) {
                 _cleanup_free_ char *encoded = NULL;
                 ssize_t len;
                 len = base64mem(c->root_hash_sig.iov_base, c->root_hash_sig.iov_len, &encoded);
-                if (len)
+                if (len >= 0)
                         fprintf(f, "%sRootHashSignature: base64:%s\n", prefix, encoded);
         }
 
@@ -1811,8 +1826,10 @@ void exec_context_revert_tty(ExecContext *c, sd_id128_t invocation_id) {
 
         assert(c);
 
-        /* First, reset the TTY (possibly kicking everybody else from the TTY) */
-        exec_context_tty_reset(c, /* parameters= */ NULL, invocation_id);
+        /* First, reset the TTY (possibly kicking everybody else from the TTY). Not without a usable console:
+         * resetting a ttynull console would block us by not answering the terminal size query. */
+        if (!exec_context_tty_graceful_without_console(c, /* parameters= */ NULL))
+                exec_context_tty_reset(c, /* parameters= */ NULL, invocation_id);
 
         /* And then undo what chown_terminal() did earlier. Note that we only do this if we have a path
          * configured. If the TTY was passed to us as file descriptor we assume the TTY is opened and managed
@@ -3295,6 +3312,36 @@ void exec_directory_sort(ExecDirectory *d) {
                         }
 }
 
+int exec_directory_open_nested(int parent_fd, const char *path, mode_t mode, bool *ret_existing) {
+        _cleanup_free_ char *name = NULL;
+        _cleanup_close_ int pfd = -EBADF;
+        int r;
+
+        assert(parent_fd >= 0);
+        assert(path);
+        assert(ret_existing);
+
+        if (!path_is_safe(path))
+                return -EINVAL;
+
+        /* Pin the parent without following service-controlled links. Create the final directory
+         * separately: it has its own mode and the caller needs to know whether it already existed. */
+        pfd = chase_and_open_parent_at(parent_fd, parent_fd, path, CHASE_PROHIBIT_SYMLINKS|CHASE_MKDIR_0755_LABEL, &name);
+        if (pfd < 0)
+                return pfd;
+
+        r = mkdirat_label(pfd, name, mode, /* label_context= */ NULL);
+        if (r < 0 && r != -EEXIST)
+                return r;
+
+        int fd = xopenat(pfd, name, O_PATH|O_DIRECTORY|O_NOFOLLOW);
+        if (fd < 0)
+                return fd;
+
+        *ret_existing = r == -EEXIST;
+        return fd;
+}
+
 ExecCleanMask exec_clean_mask_from_string(const char *s) {
         ExecDirectoryType t;
 
@@ -3313,16 +3360,17 @@ ExecCleanMask exec_clean_mask_from_string(const char *s) {
 }
 
 static const char* const exec_input_table[_EXEC_INPUT_MAX] = {
-        [EXEC_INPUT_NULL]       = "null",
-        [EXEC_INPUT_TTY]        = "tty",
-        [EXEC_INPUT_TTY_FORCE]  = "tty-force",
-        [EXEC_INPUT_TTY_FAIL]   = "tty-fail",
-        [EXEC_INPUT_SOCKET]     = "socket",
-        [EXEC_INPUT_NAMED_FD]   = "fd",
-        [EXEC_INPUT_DATA]       = "data",
-        [EXEC_INPUT_FILE]       = "file",
-        [EXEC_INPUT_BROKER]     = "broker",
-        [EXEC_INPUT_BROKER_LOG] = "broker-log",
+        [EXEC_INPUT_NULL]         = "null",
+        [EXEC_INPUT_TTY]          = "tty",
+        [EXEC_INPUT_TTY_FORCE]    = "tty-force",
+        [EXEC_INPUT_TTY_FAIL]     = "tty-fail",
+        [EXEC_INPUT_TTY_GRACEFUL] = "tty-graceful",
+        [EXEC_INPUT_SOCKET]       = "socket",
+        [EXEC_INPUT_NAMED_FD]     = "fd",
+        [EXEC_INPUT_DATA]         = "data",
+        [EXEC_INPUT_FILE]         = "file",
+        [EXEC_INPUT_BROKER]       = "broker",
+        [EXEC_INPUT_BROKER_LOG]   = "broker-log",
 };
 
 DEFINE_STRING_TABLE_LOOKUP(exec_input, ExecInput);

@@ -507,6 +507,7 @@ static int fixup_input(
 static int setup_input(
                 const ExecContext *context,
                 const ExecParameters *params,
+                bool console_usable,
                 int socket_fd,
                 int broker_fd,
                 const int named_iofds[static 3]) {
@@ -538,10 +539,16 @@ static int setup_input(
 
         case EXEC_INPUT_TTY:
         case EXEC_INPUT_TTY_FORCE:
-        case EXEC_INPUT_TTY_FAIL: {
+        case EXEC_INPUT_TTY_FAIL:
+        case EXEC_INPUT_TTY_GRACEFUL: {
                 _cleanup_close_ int tty_fd = -EBADF;
                 _cleanup_free_ char *resolved = NULL;
                 const char *tty_path;
+
+                if (!console_usable) {
+                        log_debug("No usable console, connecting standard input to /dev/null.");
+                        return open_null_as(O_RDONLY, STDIN_FILENO);
+                }
 
                 tty_path = ASSERT_PTR(exec_context_tty_path(context));
 
@@ -703,6 +710,7 @@ fallback:
 static int setup_output(
                 const ExecContext *context,
                 const ExecParameters *params,
+                bool console_usable,
                 int fileno,
                 int socket_fd,
                 int broker_fd,
@@ -761,11 +769,18 @@ static int setup_output(
         } else {
                 assert(fileno == STDOUT_FILENO);
 
+                o = context->std_output;
+        }
+
+        /* This needs to come before inheriting stdout from stdin, as the /dev/null stdin is not writable */
+        if (!console_usable && IN_SET(o, EXEC_OUTPUT_INHERIT, EXEC_OUTPUT_TTY)) {
+                log_debug("No usable console, connecting %s to the journal.",
+                          fileno == STDOUT_FILENO ? "stdout" : "stderr");
+                o = EXEC_OUTPUT_JOURNAL;
+        } else if (fileno == STDOUT_FILENO) {
                 r = maybe_inherit_stdout_from_stdin(context, i, broker_fd);
                 if (r != 0)
                         return r;
-
-                o = context->std_output;
         }
 
         switch (o) {
@@ -3357,16 +3372,17 @@ static int unset_exec_storage_quota(int fd, uint32_t proj_id, bool quota_account
 
 static int apply_exec_quotas(
                 const char *target_dir,
+                int target_fd,
                 const char *cgroup_path,
                 ExecDirectoryType type,
                 const ExecQuotaLimit *ql,
                 uint32_t *exec_dt_proj_id, /* in/out */
                 bool *already_enforced) {  /* in/out */
 
-        _cleanup_close_ int fd = -EBADF;
         int r, quota_supported = 0;
 
         assert(target_dir);
+        assert(target_fd >= 0);
         assert(cgroup_path);
         assert(ql);
         assert(exec_dt_proj_id);
@@ -3376,13 +3392,9 @@ static int apply_exec_quotas(
         if (!IN_SET(type, EXEC_DIRECTORY_STATE, EXEC_DIRECTORY_CACHE, EXEC_DIRECTORY_LOGS))
                 return 0;
 
-        fd = xopenat(AT_FDCWD, target_dir, O_PATH|O_DIRECTORY);
-        if (fd < 0)
-                return log_debug_errno(fd, "Failed to open %s: %m", target_dir);
-
         /* Get the project ID of the current directory */
         uint32_t proj_id;
-        r = read_fs_xattr_fd(fd, /* ret_xflags= */ NULL, &proj_id);
+        r = read_fs_xattr_fd(target_fd, /* ret_xflags= */ NULL, &proj_id);
         if (ERRNO_IS_NEG_IOCTL_NOT_SUPPORTED(r)) {
                 log_debug_errno(r, "Not applying storage quotas. FS_IOC_FSGETXATTR not supported for %s: %m", target_dir);
                 return 0;
@@ -3398,7 +3410,7 @@ static int apply_exec_quotas(
         /* Check if enforcement should be disabled. Do not release project ID if accounting is enabled */
         if (!ql->quota_enforce) {
                 if (proj_id_exists) {
-                        r = unset_exec_storage_quota(fd, proj_id, ql->quota_accounting);
+                        r = unset_exec_storage_quota(target_fd, proj_id, ql->quota_accounting);
                         if (r < 0)
                                 return log_debug_errno(r, "Failed to unset project quotas for %s: %m", target_dir);
                 }
@@ -3410,7 +3422,7 @@ static int apply_exec_quotas(
         if (*exec_dt_proj_id > 0 && *exec_dt_proj_id != proj_id) {
                 /* Set the existing project ID only if the current directory's ID does not exist or does not match */
                 proj_id = *exec_dt_proj_id;
-                r = quota_proj_id_set_recursive(fd, proj_id, /* verify_exclusive= */ false);
+                r = quota_proj_id_set_recursive(target_fd, proj_id, /* verify_exclusive= */ false);
                 if (r < 0)
                         return log_debug_errno(r, "Failed to set project ID for %s: %m", target_dir);
         } else if (*exec_dt_proj_id == 0) {
@@ -3435,7 +3447,7 @@ static int apply_exec_quotas(
 
                         /* Check if project quotas are supported */
                         struct dqblk req;
-                        quota_supported = quota_query_proj_id(fd, proj_id, &req);
+                        quota_supported = quota_query_proj_id(target_fd, proj_id, &req);
                         if (quota_supported < 0)
                                 return log_debug_errno(quota_supported, "Failed to query disk quota for project ID %" PRIu32 ": %m", proj_id);
                         if (!quota_supported) {
@@ -3444,7 +3456,7 @@ static int apply_exec_quotas(
                         }
 
                         if (!quota_dqblk_is_populated(&req)) {
-                                int proj_id_was_set = quota_proj_id_set_recursive(fd, proj_id, /* verify_exclusive= */ true);
+                                int proj_id_was_set = quota_proj_id_set_recursive(target_fd, proj_id, /* verify_exclusive= */ true);
                                 if (proj_id_was_set < 0)
                                         return log_debug_errno(proj_id_was_set, "Failed to set project ID for %s: %m", target_dir);
                                 if (proj_id_was_set) {
@@ -3461,7 +3473,7 @@ static int apply_exec_quotas(
         if (ql->quota_enforce && !*already_enforced) {
                 if (!quota_supported) {
                         struct dqblk req;
-                        quota_supported = quota_query_proj_id(fd, proj_id, &req);
+                        quota_supported = quota_query_proj_id(target_fd, proj_id, &req);
                         if (quota_supported < 0)
                                 return log_debug_errno(quota_supported, "Failed to query disk quota for project ID %" PRIu32 ": %m", proj_id);
                         if (!quota_supported) {
@@ -3470,7 +3482,7 @@ static int apply_exec_quotas(
                         }
                 }
 
-                r = set_exec_storage_quota(fd, proj_id, ql);
+                r = set_exec_storage_quota(target_fd, proj_id, ql);
                 if (r < 0)
                         return log_debug_errno(r, "Failed to set storage quotas for %s: %m", target_dir);
 
@@ -3515,9 +3527,14 @@ static int setup_exec_directory(
 
         uint32_t exec_dt_proj_id = 0;
         bool quota_already_enforced = false;
+        const char *outer = NULL;
+        _cleanup_close_ int outer_fd = -EBADF;
 
         FOREACH_ARRAY(i, context->directories[type].items, context->directories[type].n_items) {
                 _cleanup_free_ char *p = NULL, *pp = NULL;
+                _cleanup_close_ int target_fd = -EBADF;
+                bool nested = params->runtime_scope == RUNTIME_SCOPE_SYSTEM && FLAGS_SET(i->flags, EXEC_DIRECTORY_ONLY_CREATE);
+                bool existing = false;
 
                 p = path_join(params->prefix[type], i->path);
                 if (!p) {
@@ -3525,9 +3542,13 @@ static int setup_exec_directory(
                         goto fail;
                 }
 
-                r = mkdir_parents_label(p, 0755);
-                if (r < 0)
-                        goto fail;
+                if (!nested) {
+                        outer = i->path;
+                        outer_fd = safe_close(outer_fd);
+                        r = mkdir_parents_label(p, 0755);
+                        if (r < 0)
+                                goto fail;
+                }
 
                 if (IN_SET(type, EXEC_DIRECTORY_STATE, EXEC_DIRECTORY_LOGS) && params->runtime_scope == RUNTIME_SCOPE_USER) {
 
@@ -3584,7 +3605,38 @@ static int setup_exec_directory(
                                 log_warning_errno(r, "Unable to detect whether unit state directory '%s' is missing, assuming it is: %m", p);
                 }
 
-                if (exec_directory_is_private(context, type)) {
+                if (nested) {
+                        /* The sorted list puts the outermost configured directory before its descendants.
+                         * Its fd already accounts for any DynamicUser= migration or symlink. */
+                        const char *suffix = outer ? path_startswith(i->path, outer) : NULL;
+                        if (isempty(suffix) || outer_fd < 0) {
+                                r = log_debug_errno(SYNTHETIC_ERRNO(EINVAL),
+                                                    "Missing outer directory for nested %s= entry '%s'.",
+                                                    exec_directory_type_to_string(type), i->path);
+                                goto fail;
+                        }
+
+                        if (!EXEC_DIRECTORY_TYPE_SHALL_CHOWN(type)) {
+                                /* Existing configuration directories may be symlinks: we only inspect
+                                 * their mode. Never follow a symlink to create a missing directory. */
+                                target_fd = xopenat(outer_fd, suffix, O_PATH|O_DIRECTORY);
+                                if (target_fd < 0 && target_fd != -ENOENT) {
+                                        r = log_debug_errno(target_fd, "Failed to open configuration directory '%s': %m", i->path);
+                                        goto fail;
+                                }
+                                existing = target_fd >= 0;
+                        }
+
+                        if (!existing) {
+                                target_fd = exec_directory_open_nested(outer_fd, suffix, context->directories[type].mode, &existing);
+                                if (target_fd < 0) {
+                                        r = log_debug_errno(target_fd, "Failed to set up nested %s= entry '%s': %m",
+                                                            exec_directory_type_to_string(type), i->path);
+                                        goto fail;
+                                }
+                        }
+
+                } else if (exec_directory_is_private(context, type)) {
                         /* So, here's one extra complication when dealing with DynamicUser=1 units. In that
                          * case we want to avoid leaving a directory around fully accessible that is owned by
                          * a dynamic user whose UID is later on reused. To lock this down we use the same
@@ -3653,24 +3705,11 @@ static int setup_exec_directory(
                                         goto fail;
                         }
 
-                        if (!FLAGS_SET(i->flags, EXEC_DIRECTORY_ONLY_CREATE)) {
-                                /* And link it up from the original place.
-                                 * Notes
-                                 * 1) If a mount namespace is going to be used, then this symlink remains on
-                                 *    the host, and a new one for the child namespace will be created later.
-                                 * 2) It is not necessary to create this symlink when one of its parent
-                                 *    directories is specified and already created. E.g.
-                                 *        StateDirectory=foo foo/bar
-                                 *    In that case, the inode points to pp and p for "foo/bar" are the same:
-                                 *        pp = "/var/lib/private/foo/bar"
-                                 *        p = "/var/lib/foo/bar"
-                                 *    and, /var/lib/foo is a symlink to /var/lib/private/foo. So, not only
-                                 *    we do not need to create the symlink, but we cannot create the symlink.
-                                 *    See issue #24783. */
-                                r = symlink_idempotent(pp, p, /* make_relative= */ true);
-                                if (r < 0)
-                                        goto fail;
-                        }
+                        /* Link it from the original place. If a mount namespace is used, this symlink
+                         * remains on the host and a new one is created in the child namespace. */
+                        r = symlink_idempotent(pp, p, /* make_relative= */ true);
+                        if (r < 0)
+                                goto fail;
 
                 } else {
                         _cleanup_free_ char *target = NULL;
@@ -3721,38 +3760,40 @@ static int setup_exec_directory(
                         }
 
                         r = mkdir_label(p, context->directories[type].mode);
-                        if (r < 0) {
-                                if (r != -EEXIST)
-                                        goto fail;
-
-                                if (!EXEC_DIRECTORY_TYPE_SHALL_CHOWN(type)) {
-                                        struct stat st;
-
-                                        /* Don't change the owner/access mode of the configuration directory,
-                                         * as in the common case it is not written to by a service, and shall
-                                         * not be writable. */
-
-                                        r = RET_NERRNO(stat(p, &st));
-                                        if (r < 0)
-                                                goto fail;
-
-                                        /* Still complain if the access mode doesn't match */
-                                        if (((st.st_mode ^ context->directories[type].mode) & 07777) != 0)
-                                                log_warning("%s \'%s\' already exists but the mode is different. "
-                                                            "(File system: %o %sMode: %o)",
-                                                            exec_directory_type_to_string(type), i->path,
-                                                            st.st_mode & 07777, exec_directory_type_to_string(type), context->directories[type].mode & 07777);
-
-                                        continue;
-                                }
-                        }
+                        if (r < 0 && r != -EEXIST)
+                                goto fail;
+                        existing = r == -EEXIST;
                 }
 
-                /* Lock down the access mode (we use chmod_and_chown() to make this idempotent. We don't
-                 * specify UID/GID here, so that path_chown_recursive() can optimize things depending on the
-                 * current UID/GID ownership.) */
                 const char *target_dir = pp ?: p;
-                r = chmod_and_chown(target_dir, context->directories[type].mode, UID_INVALID, GID_INVALID);
+
+                if (existing && !EXEC_DIRECTORY_TYPE_SHALL_CHOWN(type)) {
+                        /* Existing configuration directories are not supposed to be writable by the service. */
+                        if (target_fd < 0) {
+                                target_fd = r = xopenat(AT_FDCWD, target_dir, O_PATH);
+                                if (r < 0)
+                                        goto fail;
+                        }
+
+                        struct stat st;
+                        r = RET_NERRNO(fstat(target_fd, &st));
+                        if (r < 0)
+                                goto fail;
+
+                        if (((st.st_mode ^ context->directories[type].mode) & 07777) != 0)
+                                log_warning("%s '%s' already exists but the mode is different. (File system: %o %sMode: %o)",
+                                            exec_directory_type_to_string(type), i->path, st.st_mode & 07777,
+                                            exec_directory_type_to_string(type), context->directories[type].mode & 07777);
+
+                        if (!nested && params->runtime_scope == RUNTIME_SCOPE_SYSTEM)
+                                outer_fd = TAKE_FD(target_fd);
+                        continue;
+                }
+
+                /* Leave UID/GID alone here so recursive chown can skip an already properly owned tree. */
+                int atfd = target_fd >= 0 ? target_fd : AT_FDCWD;
+                const char *name = target_fd >= 0 ? NULL : target_dir;
+                r = chmod_and_chown_at(atfd, name, context->directories[type].mode, UID_INVALID, GID_INVALID);
                 if (r < 0)
                         goto fail;
 
@@ -3761,13 +3802,19 @@ static int setup_exec_directory(
                 if (params->runtime_scope != RUNTIME_SCOPE_SYSTEM)
                         continue;
 
-                int idmapping_supported = is_idmapping_supported(target_dir);
+                int idmapping_supported = is_idmapping_supported_at(atfd, name);
                 if (idmapping_supported < 0) {
                         r = log_debug_errno(idmapping_supported, "Unable to determine if ID mapping is supported on mount '%s': %m", target_dir);
                         goto fail;
                 }
 
                 log_debug("ID-mapping is%ssupported for exec directory %s", idmapping_supported ? " " : " not ", target_dir);
+
+                if (target_fd < 0) {
+                        target_fd = r = xopenat(AT_FDCWD, target_dir, O_PATH|O_DIRECTORY);
+                        if (r < 0)
+                                goto fail;
+                }
 
                 /* Change the ownership of the whole tree, if necessary. When dynamic users are used we
                  * drop the suid/sgid bits, since we really don't want SUID/SGID files for dynamic UID/GID
@@ -3783,7 +3830,7 @@ static int setup_exec_directory(
                         /* Use 'nobody' uid/gid for exec directories if ID-mapping is supported. For backward compatibility,
                          * continue doing chmod/chown if the directory was chmod/chowned before (if uid/gid is not 'nobody') */
                         struct stat st;
-                        r = RET_NERRNO(stat(target_dir, &st));
+                        r = RET_NERRNO(fstat(target_fd, &st));
                         if (r < 0)
                                 goto fail;
 
@@ -3802,15 +3849,22 @@ static int setup_exec_directory(
                 }
 
                 if (do_chown) {
-                        r = path_chown_recursive(target_dir, chown_uid, chown_gid, context->dynamic_user ? 01777 : 07777, AT_SYMLINK_FOLLOW);
+                        _cleanup_close_ int fd = r = fd_reopen(target_fd, O_RDONLY|O_DIRECTORY|O_NOATIME);
+                        if (r < 0)
+                                goto fail;
+
+                        r = fd_chown_recursive(fd, chown_uid, chown_gid, context->dynamic_user ? 01777 : 07777);
                         if (r < 0)
                                 goto fail;
                 }
 
                 /* Apply storage quotas and accounting */
-                r = apply_exec_quotas(target_dir, params->cgroup_path, type, &context->directories[type].exec_quota, &exec_dt_proj_id, &quota_already_enforced);
+                r = apply_exec_quotas(target_dir, target_fd, params->cgroup_path, type, &context->directories[type].exec_quota, &exec_dt_proj_id, &quota_already_enforced);
                 if (r < 0)
                         goto fail;
+
+                if (!nested)
+                        outer_fd = TAKE_FD(target_fd);
         }
 
         /* If we are not going to run in a namespace, set up the symlinks - otherwise
@@ -5775,7 +5829,8 @@ static int send_handoff_timestamp(
 
 static void prepare_terminal(
                 const ExecContext *context,
-                ExecParameters *p) {
+                ExecParameters *p,
+                bool console_usable) {
 
         _cleanup_close_ int lock_fd = -EBADF;
 
@@ -5790,6 +5845,10 @@ static void prepare_terminal(
          * exec_context_apply_tty_size() below would just time out: the broker's frontend does not answer
          * it. */
         if (exec_context_has_broker(context))
+                return;
+
+        /* Without a console, StandardInput=tty-graceful connected "tty" and "inherit" stdout to the journal */
+        if (!console_usable && context->std_output != EXEC_OUTPUT_NAMED_FD && p->stdout_fd < 0)
                 return;
 
         /* We only try to reset things if we there's the chance our stdout points to a TTY */
@@ -6124,14 +6183,21 @@ int exec_invoke(
                 return log_error_errno(errno, "Failed to create new process session: %m");
         }
 
+        /* Decide this once, so that the TTY reset, stdin, stdout and stderr all agree */
+        bool console_usable = !exec_context_tty_graceful_without_console(context, params);
+
         /* Now, reset the TTY associated to this service "destructively" (i.e. possibly even hang up or
          * disallocate the VT), to get rid of any prior uses of the device. Note that we do not keep any fd
          * open here, hence some of the settings made here might vanish again, depending on the TTY driver
          * used. A 2nd ("constructive") initialization after we opened the input/output fds we actually want
          * will fix this. Note that we pass a NULL invocation ID here – as exec_context_tty_reset() expects
          * the invocation ID associated with the OSC 3008 context ID to close. But we don't want to close any
-         * OSC 3008 context here, and opening a fresh OSC 3008 context happens a bit further down. */
-        exec_context_tty_reset(context, params, /* invocation_id= */ SD_ID128_NULL);
+         * OSC 3008 context here, and opening a fresh OSC 3008 context happens a bit further down. Without a
+         * usable console there is nothing to reset, and a ttynull console would only delay us by not
+         * answering the terminal size query. A passed in stdout TTY still needs it, and the console is never
+         * touched then. */
+        if (console_usable || params->stdout_fd >= 0)
+                exec_context_tty_reset(context, params, /* invocation_id= */ SD_ID128_NULL);
 
         if (params->shall_confirm_spawn && exec_context_shall_confirm_spawn(context)) {
                 _cleanup_free_ char *cmdline = NULL;
@@ -6351,7 +6417,7 @@ int exec_invoke(
                 }
         }
 
-        r = setup_input(context, params, socket_fd, broker_fd, named_iofds);
+        r = setup_input(context, params, console_usable, socket_fd, broker_fd, named_iofds);
         if (r < 0) {
                 *exit_status = EXIT_STDIN;
                 return log_error_errno(r, "Failed to set up standard input: %m");
@@ -6364,13 +6430,13 @@ int exec_invoke(
                 return log_error_errno(r, "Failed to extract filename from path %s: %m", command->path);
         }
 
-        r = setup_output(context, params, STDOUT_FILENO, socket_fd, broker_fd, named_iofds, fname, uid, gid, &journal_stream_dev, &journal_stream_ino);
+        r = setup_output(context, params, console_usable, STDOUT_FILENO, socket_fd, broker_fd, named_iofds, fname, uid, gid, &journal_stream_dev, &journal_stream_ino);
         if (r < 0) {
                 *exit_status = EXIT_STDOUT;
                 return log_error_errno(r, "Failed to set up standard output: %m");
         }
 
-        r = setup_output(context, params, STDERR_FILENO, socket_fd, broker_fd, named_iofds, fname, uid, gid, &journal_stream_dev, &journal_stream_ino);
+        r = setup_output(context, params, console_usable, STDERR_FILENO, socket_fd, broker_fd, named_iofds, fname, uid, gid, &journal_stream_dev, &journal_stream_ino);
         if (r < 0) {
                 *exit_status = EXIT_STDERR;
                 return log_error_errno(r, "Failed to set up standard error output: %m");
@@ -6380,7 +6446,7 @@ int exec_invoke(
          * settings. Note: this is a "constructive" reset, it prepares things for us to use. This is
          * different from the "destructive" TTY reset further up. Also note: we apply this on stdin/stdout in
          * case this is a tty, regardless if we opened it ourselves or got it passed in pre-opened. */
-        prepare_terminal(context, params);
+        prepare_terminal(context, params, console_usable);
 
         if (context->oom_score_adjust_set) {
                 /* When we can't make this change due to EPERM, then let's silently skip over it. User
@@ -6756,6 +6822,7 @@ int exec_invoke(
         uint64_t capability_ambient_set = context->capability_ambient_set;
 #if HAVE_PAM
         pam_handle_t *pam_handle = NULL;
+        bool pam_keep_caps = false;
 #endif
 
         /* Check CAP_SYS_ADMIN before we enter user namespace to see if we can mount /proc even though its masked. */
@@ -7182,6 +7249,21 @@ int exec_invoke(
 
                 bset = context->capability_bounding_set;
 
+#if HAVE_PAM
+                /* pam_cap with "defer" needs the permitted set to survive until pam_end(). Check before
+                 * seccomp also enables KEEP_CAPS, so we can tell whether it was already set on entry. */
+                if (pam_handle && uid_is_valid(uid) && uid != 0 && getuid() == 0) {
+                        int bits = prctl_safe(PR_GET_SECUREBITS, 0, 0, 0, 0);
+                        if (bits >= 0 && (bits & (SECBIT_KEEP_CAPS|SECBIT_NO_SETUID_FIXUP)) == 0) {
+                                r = prctl_safe(PR_SET_KEEPCAPS, 1, 0, 0, 0);
+                                if (r < 0)
+                                        log_debug_errno(r, "Failed to enable keep capabilities flag for PAM, ignoring: %m");
+                                else
+                                        pam_keep_caps = true;
+                        }
+                }
+#endif
+
 #if HAVE_SECCOMP
                 /* If the service has any form of a seccomp filter and it allows dropping privileges, we'll
                  * keep the needed privileges to apply it even if we're not root. */
@@ -7240,25 +7322,6 @@ int exec_invoke(
 
         if (needs_setuid) {
                 if (uid_is_valid(uid)) {
-#if HAVE_PAM
-                        bool pam_keep_caps = false;
-
-                        /* If we have a PAM session, the modules might want to set capabilities in pam_end(),
-                         * which we call after the UID change, see below. This is only possible if the
-                         * permitted set survives the UID change. (pam_cap with the "defer" option doesn't
-                         * enable keep-caps on its own, but expects this from the application.) If the UID
-                         * doesn't actually change there's nothing to preserve. Use PR_SET_KEEPCAPS here
-                         * rather than the secure bits, since it requires no privileges, and don't fail if
-                         * this doesn't work, as most PAM modules don't care. */
-                        if (pam_handle && uid != getuid() && prctl_safe(PR_GET_KEEPCAPS, 0, 0, 0, 0) == 0) {
-                                r = prctl_safe(PR_SET_KEEPCAPS, 1, 0, 0, 0);
-                                if (r < 0)
-                                        log_debug_errno(r, "Failed to enable keep capabilities flag for PAM, ignoring: %m");
-                                else
-                                        pam_keep_caps = true;
-                        }
-#endif
-
                         r = enforce_user(context, uid, capability_ambient_set);
                         if (r < 0) {
                                 *exit_status = EXIT_USER;
@@ -7276,7 +7339,7 @@ int exec_invoke(
 
                         /* If we turned on the keep capabilities flag for PAM, turn it off again, it has
                          * served its purpose. The secure bits are brought into their final state below. */
-                        if (pam_keep_caps) {
+                        if (pam_keep_caps && !keep_seccomp_privileges) {
                                 r = prctl_safe(PR_SET_KEEPCAPS, 0, 0, 0, 0);
                                 if (r < 0)
                                         log_debug_errno(r, "Failed to disable keep capabilities flag, ignoring: %m");
@@ -7308,7 +7371,7 @@ int exec_invoke(
                         if (capability_ambient_set != 0) {
                                 /* Raise the ambient capabilities after user change. Note that we may have
                                  * called capability_ambient_set_apply above in pam_end(). Instead of trying
-                                 * to figure out if that happened and if the capability adjustments inbetween
+                                 * to figure out if that happened and if the capability adjustments in between
                                  * may have changed the ambient capability set, we adjust ambient caps again.
                                  */
                                 r = capability_ambient_set_apply(capability_ambient_set, /* also_inherit= */ false);
@@ -7396,6 +7459,24 @@ int exec_invoke(
                                 return log_error_errno(r, "Failed to set process secure bits: %m");
                         }
                 }
+
+#if HAVE_PAM
+                /* Don't change what enforce_user() would have retained for AmbientCapabilities= or
+                 * SecureBits= without PAM. pam_keep_caps accounts for the securebits in effect at the UID
+                 * change; entering a user namespace may have reset the inherited bits restored above. */
+                const bool drop_pam_caps = pam_keep_caps &&
+                        context->capability_ambient_set == 0 && context->secure_bits == 0;
+
+                /* NoNewPrivileges= uses the old permitted set as the ceiling for file capabilities.
+                 * Drop the excess before filters can deny capset(), unless we still need it for seccomp. */
+                if (drop_pam_caps && !keep_seccomp_privileges) {
+                        r = capability_drop_to_ambient();
+                        if (r < 0) {
+                                *exit_status = EXIT_CAPABILITIES;
+                                return log_error_errno(r, "Failed to drop capabilities retained for PAM: %m");
+                        }
+                }
+#endif
 
                 if (context_has_no_new_privileges(context)) {
                         r = proc_set_nnp();
@@ -7564,6 +7645,18 @@ int exec_invoke(
                                 *exit_status = EXIT_USER;
                                 return log_error_errno(r, "Failed to drop keep capabilities flag: %m");
                         }
+
+#if HAVE_PAM
+                        /* The bounding set is now restored, and seccomp_allows_drop_privileges() ensured
+                         * that this filter allows us to drop the remaining capabilities. */
+                        if (drop_pam_caps) {
+                                r = capability_drop_to_ambient();
+                                if (r < 0) {
+                                        *exit_status = EXIT_CAPABILITIES;
+                                        return log_error_errno(r, "Failed to drop capabilities retained for PAM: %m");
+                                }
+                        }
+#endif
                 }
 #endif
         }

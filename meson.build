@@ -28,8 +28,8 @@ else
         project_minor_version = '0'
 endif
 
-libsystemd_version = '0.45.0'
-libudev_version = '1.7.15'
+libsystemd_version = '0.46.0'
+libudev_version = '1.7.16'
 
 conf = configuration_data()
 conf.set_quoted('PROJECT_URL', 'https://systemd.io/')
@@ -885,18 +885,11 @@ ln_s = ln.full_path() + ' -frsT -- "${DESTDIR:-}@0@" "${DESTDIR:-}@1@"'
 # If -Dxxx-path option is found, use that. Otherwise, use the default from the
 # middle column; a full path is used directly, a relative path is converted to
 # /usr/bin/foo or /usr/sbin/foo, depending on whether split-bin is enabled.
-progs = [['quotaon',     'quotaon'                           ],
-         ['quotacheck',  'quotacheck'                        ],
-         ['kmod',        '/usr/bin/kmod'                     ],
-         ['kexec',       'kexec'                             ],
-         ['sulogin',     'sulogin'                           ],
+progs = [['sulogin',     'sulogin'                           ],
          ['swapon',      'swapon'                            ],
          ['swapoff',     'swapoff'                           ],
-         ['agetty',      'agetty'                            ],
          ['mount',       '/usr/bin/mount',                   'MOUNT_PATH'],
          ['umount',      '/usr/bin/umount',                  'UMOUNT_PATH'],
-         ['loadkeys',    '/usr/bin/loadkeys',                'KBD_LOADKEYS'],
-         ['setfont',     '/usr/bin/setfont',                 'KBD_SETFONT'],
          ['nologin',     'nologin'                           ],
          ['sftp-server', '/usr/libexec/openssh/sftp-server', 'SFTP_SERVER'],
         ]
@@ -2125,15 +2118,20 @@ have = get_option('bootloader').require(
 conf.set10('ENABLE_BOOTLOADER', have)
 conf.set_quoted('EFI_MACHINE_TYPE_NAME', efi_arch)
 
-efi_arch_alt = ''
-efi_cpu_family_alt = ''
-if have and efi_arch == 'x64' and cc.links('''
+if (have and efi_arch == 'x64' and
+    get_option('efi-secondary-arch').allowed() and
+    get_option('efi-secondary-arch').require(
+            cc.links('''
                 #include <limits.h>
                 int main(int argc, char *argv[]) {
                         return __builtin_popcount(argc - CHAR_MAX);
-                }''', args : ['-m32', '-march=i686'], name : '32bit build possible')
+                }''', args : ['-m32', '-march=i686'], name : 'ia32 EFI program compiles')
+    ).allowed())
         efi_arch_alt = 'ia32'
         efi_cpu_family_alt = 'x86'
+else
+        efi_arch_alt = ''
+        efi_cpu_family_alt = ''
 endif
 
 want_ukify = get_option('ukify').allowed()
